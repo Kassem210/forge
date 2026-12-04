@@ -369,3 +369,15 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ---------------------------------------------------------------------
+-- API access: newer Supabase projects don't expose new tables to the API
+-- automatically. Signed-in users get table access (row-level security
+-- above still decides which rows); anonymous visitors get none.
+-- ---------------------------------------------------------------------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+revoke all on all tables in schema public from anon;
+revoke execute on function public.my_conversations(), public.get_or_create_dm(uuid),
+  public.create_group(text, uuid[]), public.add_group_members(uuid, uuid[]) from anon, public;
