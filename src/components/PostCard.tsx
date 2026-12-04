@@ -9,6 +9,7 @@ import { useAuth } from '../lib/auth'
 import { toggleLike } from '../lib/posts'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
+import { OgBadge } from './OgBadge'
 
 export function PostCard({ post, author, onPatch, onRemove }: { post: Post; author?: Profile; onPatch: (p: Partial<Post>) => void; onRemove: () => void }) {
   const { profile } = useAuth()
@@ -39,7 +40,7 @@ export function PostCard({ post, author, onPatch, onRemove }: { post: Post; auth
       <div className="post-head">
         <Link to={`/app/u/${author?.username}`}><Avatar p={author} size={44} /></Link>
         <div className="who" style={{ flex: 1 }}>
-          <Link to={`/app/u/${author?.username}`}><b>{displayName(author)}</b></Link>
+          <div className="who-name"><Link to={`/app/u/${author?.username}`}><b>{displayName(author)}</b></Link><OgBadge n={author?.member_number} /></div>
           <small>{author?.headline ? author.headline + ' · ' : ''}{timeAgo(post.created_at)}</small>
         </div>
         {post.kind === 'project' && <span className="tag tag-tan">{post.stage || 'Project'}</span>}

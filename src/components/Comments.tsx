@@ -7,6 +7,7 @@ import type { Comment, Profile } from '../lib/types'
 import { displayName, getProfiles, timeAgo } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
+import { OgBadge } from './OgBadge'
 
 export function Comments({ postId, onCount }: { postId: string; onCount: (delta: number) => void }) {
   const { profile } = useAuth()
@@ -50,7 +51,7 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (delta:
           <div className="cmt" key={c.id}>
             <Link to={`/app/u/${a?.username}`}><Avatar p={a} size={32} /></Link>
             <div className="b">
-              <b>{displayName(a)}</b><small className="muted">{timeAgo(c.created_at)}</small>
+              <b>{displayName(a)}</b> <OgBadge n={a?.member_number} /><small className="muted">{timeAgo(c.created_at)}</small>
               <p>{c.body}</p>
             </div>
             {(c.author_id === profile?.id || profile?.is_admin) && <button className="act" onClick={() => del(c.id)} aria-label="Delete comment"><Trash2 size={14} /></button>}

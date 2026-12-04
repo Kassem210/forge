@@ -490,3 +490,16 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.025em; margin: 
   .live-dot { width: 8px; height: 8px; }
   .globe-ctrls { right: 10px; bottom: 10px; }
 }
+
+/* OG badge: first 100 members */
+.og { display: inline-flex; align-items: center; gap: 3px; vertical-align: 2px; padding: 2px 7px 2px 5px; border-radius: 999px; font: 800 11px/1.2 var(--display); letter-spacing: .06em; color: #1b0f02;
+  background: linear-gradient(135deg, #ffd640 0%, #ff8a1a 60%, #ff6a00 100%); box-shadow: 0 0 0 1px rgba(255,214,64,.5), 0 2px 10px rgba(255,138,26,.35); white-space: nowrap; }
+.og svg { width: 11px; height: 11px; }
+.og-lg { font-size: 14px; padding: 5px 12px 5px 9px; gap: 5px; vertical-align: middle; position: relative; overflow: hidden; }
+.og-lg svg { width: 14px; height: 14px; }
+.og-n { font-family: var(--mono); font-weight: 700; letter-spacing: 0; opacity: .8; margin-left: 2px; }
+.og-lg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-120%); animation: ogshine 4.5s ease-in-out infinite; }
+@keyframes ogshine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.who-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.who-name .og { vertical-align: 0; }
+.post-head .who small { display: block; }

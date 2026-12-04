@@ -9,8 +9,9 @@ import { useOnline } from '../lib/presence'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
 import { displayName } from '../lib/util'
+import { OgBadge } from '../components/OgBadge'
 
-type Member = Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_url' | 'headline' | 'location'>
+type Member = Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_url' | 'headline' | 'location' | 'member_number'>
 type Placed = Member & { place: Place | null }
 
 // Country data is static, so set it up once for the location parser.
@@ -31,7 +32,7 @@ export default function Live() {
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
 
   useEffect(() => {
-    supabase.from('profiles').select('id,full_name,username,avatar_url,headline,location').eq('status', 'member').limit(5000)
+    supabase.from('profiles').select('id,full_name,username,avatar_url,headline,location,member_number').eq('status', 'member').limit(5000)
       .then(({ data, error }) => { if (error) setErr(error.message); else setMembers((data as Member[]) || []) })
   }, [])
 
@@ -104,7 +105,7 @@ export default function Live() {
           <div className="globe-tip" style={{ left: hover.x, top: hover.y }} role="status">
             <Avatar p={hovered} size={36} />
             <div>
-              <b>{displayName(hovered)}</b>
+              <b>{displayName(hovered)} <OgBadge n={hovered.member_number} /></b>
               {hovered.headline && <small>{hovered.headline}</small>}
               <small className="row" style={{ gap: 4 }}><MapPin size={12} />{hovered.location}{online.has(hovered.id) && <span className="tip-on">· online</span>}</small>
             </div>
@@ -137,7 +138,7 @@ export default function Live() {
                   <Link to={`/app/u/${m.username}`} className="row" style={{ gap: 12 }}>
                     <span className="av-on"><Avatar p={m} size={40} /></span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <b>{displayName(m)}</b>
+                      <b>{displayName(m)} <OgBadge n={m.member_number} /></b>
                       <small className="muted">{m.location || 'Location not set'}</small>
                     </span>
                   </Link>

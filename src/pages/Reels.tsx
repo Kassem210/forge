@@ -9,6 +9,7 @@ import { usePosts, toggleLike } from '../lib/posts'
 import { displayName, timeAgo } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import type { Post } from '../lib/types'
+import { OgBadge } from '../components/OgBadge'
 
 export default function Reels() {
   const { profile } = useAuth()
@@ -61,7 +62,7 @@ export default function Reels() {
                   <small>{p.comment_count}</small>
                 </div>
                 <div className="cap">
-                  <Link to={`/app/u/${a?.username}`} className="row"><Avatar p={a} size={36} /><div><b>{displayName(a)}</b><div style={{ fontSize: 13, color: '#ccc' }}>{timeAgo(p.created_at)}</div></div></Link>
+                  <Link to={`/app/u/${a?.username}`} className="row"><Avatar p={a} size={36} /><div><b>{displayName(a)}</b> <OgBadge n={a?.member_number} /><div style={{ fontSize: 13, color: '#ccc' }}>{timeAgo(p.created_at)}</div></div></Link>
                   {p.body && <p>{p.body}</p>}
                 </div>
               </section>

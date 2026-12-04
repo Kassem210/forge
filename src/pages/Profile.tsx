@@ -10,6 +10,7 @@ import { displayName, safeUrl } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import { useConnections } from '../lib/connections'
 import { usePosts } from '../lib/posts'
+import { OgBadge } from '../components/OgBadge'
 
 function Posts({ id }: { id: string }) {
   const feed = usePosts({ authorId: id })
@@ -43,7 +44,7 @@ export default function ProfilePage() {
         <Avatar p={p} size={112} />
       </div>
       <div className="stack" style={{ padding: '14px 20px 0' }}>
-        <div><h1 style={{ fontSize: 'clamp(28px,3.4vw,38px)' }}>{displayName(p)}</h1><div className="muted">@{p.username}</div></div>
+        <div><div className="row wrap" style={{ gap: 12 }}><h1 style={{ fontSize: 'clamp(28px,3.4vw,38px)' }}>{displayName(p)}</h1><OgBadge n={p.member_number} large /></div><div className="muted">@{p.username}{p.member_number ? <> · Member #{p.member_number}</> : null}</div></div>
         {p.headline && <p style={{ fontSize: 19, margin: 0 }}>{p.headline}</p>}
         <div className="row wrap muted" style={{ fontSize: 15, gap: 16 }}>
           {p.location && <span className="row" style={{ gap: 6 }}><MapPin size={15} />{p.location}</span>}

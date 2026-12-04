@@ -11,6 +11,7 @@ export type Profile = {
   website: string | null
   avatar_url: string | null
   cover_url: string | null
+  member_number: number | null
   tags: string[]
   application: string | null
   status: 'pending' | 'member' | 'rejected'
@@ -39,7 +40,7 @@ export type Post = {
 
 export type Comment = { id: string; post_id: string; author_id: string; body: string; created_at: string }
 
-export type MiniProfile = Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_url' | 'headline'>
+export type MiniProfile = Pick<Profile, 'id' | 'full_name' | 'username' | 'avatar_url' | 'headline'> & { member_number?: number | null }
 
 export type Conversation = {
   id: string

@@ -8,6 +8,7 @@ import type { Profile } from '../lib/types'
 import { displayName, primeProfile } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import { useConnections } from '../lib/connections'
+import { OgBadge } from '../components/OgBadge'
 
 export default function Members() {
   const { profile } = useAuth()
@@ -44,7 +45,7 @@ export default function Members() {
           <b>Connection requests</b>
           {incoming.map((p) => (
             <div key={p.id} className="row wrap">
-              <Link to={`/app/u/${p.username}`} className="row" style={{ flex: 1 }}><Avatar p={p} size={40} /><div><b>{displayName(p)}</b><div className="muted" style={{ fontSize: 14 }}>{p.headline}</div></div></Link>
+              <Link to={`/app/u/${p.username}`} className="row" style={{ flex: 1 }}><Avatar p={p} size={40} /><div><b>{displayName(p)}</b> <OgBadge n={p.member_number} /><div className="muted" style={{ fontSize: 14 }}>{p.headline}</div></div></Link>
               <button className="btn btn-tan btn-sm" onClick={() => conns.accept(p.id)}>Accept</button>
               <button className="btn btn-ghost btn-sm" onClick={() => conns.remove(p.id)}>Ignore</button>
             </div>
@@ -69,7 +70,7 @@ export default function Members() {
             <div className="card member" key={p.id}>
               <Link to={`/app/u/${p.username}`} className="row" style={{ gap: 12 }}>
                 <Avatar p={p} size={52} />
-                <div style={{ overflow: 'hidden' }}><b style={{ fontSize: 17 }}>{displayName(p)}</b><div className="muted" style={{ fontSize: 14, lineHeight: 1.35 }}>{p.headline}</div></div>
+                <div style={{ overflow: 'hidden' }}><b style={{ fontSize: 17 }}>{displayName(p)}</b> <OgBadge n={p.member_number} /><div className="muted" style={{ fontSize: 14, lineHeight: 1.35 }}>{p.headline}</div></div>
               </Link>
               {p.building && <div style={{ fontSize: 15, color: 'var(--ink-2)' }}><span className="mono">Building</span><br />{p.building}</div>}
               {!!p.tags?.length && <div className="tags">{p.tags.slice(0, 5).map((t) => <span className="tag" key={t}>{t}</span>)}</div>}

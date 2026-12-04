@@ -6,6 +6,7 @@ import type { Profile } from '../lib/types'
 import { displayName, safeUrl, timeAgo } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
+import { OG_LIMIT, OgBadge } from '../components/OgBadge'
 
 type Tab = 'pending' | 'member' | 'rejected'
 
@@ -22,6 +23,13 @@ export default function Admin() {
     setRows((data || []) as Profile[])
   }, [tab])
   useEffect(() => { load() }, [load])
+  // Highest member number handed out so far, to show how many OG spots are left.
+  const [lastNumber, setLastNumber] = useState<number | null>(null)
+  useEffect(() => {
+    supabase.from('profiles').select('member_number').not('member_number', 'is', null).order('member_number', { ascending: false }).limit(1)
+      .then(({ data }) => setLastNumber((data?.[0] as { member_number: number } | undefined)?.member_number ?? 0))
+  }, [rows])
+  const ogLeft = lastNumber === null ? null : Math.max(0, OG_LIMIT - lastNumber)
 
   async function set(p: Profile, patch: Partial<Profile>, msg: string) {
     const { error } = await supabase.from('profiles').update(patch).eq('id', p.id)
@@ -33,6 +41,14 @@ export default function Admin() {
   return (
     <div className="page">
       <div className="page-head"><div><h1>Applications</h1><p>Approve the people who belong in Forge.</p></div></div>
+      {ogLeft !== null && (
+        <div className="card row og-spots" style={{ marginBottom: 16, gap: 12 }}>
+          <OgBadge n={1} />
+          <span style={{ flex: 1 }}>{ogLeft > 0
+            ? <><b>{ogLeft} OG spot{ogLeft === 1 ? '' : 's'} left.</b> The next person you approve becomes member #{(lastNumber || 0) + 1} and gets the OG badge for good.</>
+            : <>All {OG_LIMIT} OG spots are taken. New members get a member number but no OG badge.</>}</span>
+        </div>
+      )}
       <div className="tabs" style={{ marginBottom: 18 }}>
         {(['pending', 'member', 'rejected'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'pending' ? 'Waiting' : t === 'member' ? 'Members' : 'Declined'}</button>)}
       </div>
@@ -47,7 +63,7 @@ export default function Admin() {
                 <div className="row">
                   <Avatar p={p} size={48} />
                   <div style={{ flex: 1 }}>
-                    {tab === 'member' ? <Link to={`/app/u/${p.username}`}><b>{displayName(p)}</b></Link> : <b>{displayName(p)}</b>}
+                    {tab === 'member' ? <Link to={`/app/u/${p.username}`}><b>{displayName(p)}</b></Link> : <b>{displayName(p)}</b>} <OgBadge n={p.member_number} />
                     <div className="muted" style={{ fontSize: 14 }}>@{p.username} · applied {timeAgo(p.created_at)}{p.location ? ' · ' + p.location : ''}</div>
                   </div>
                   {p.is_admin && <span className="tag tag-blue">Admin</span>}

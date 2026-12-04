@@ -32,8 +32,13 @@ create table if not exists public.profiles (
   created_at    timestamptz not null default now()
 );
 
--- Added after launch: profile cover image (safe to re-run).
+-- Added after launch (safe to re-run).
 alter table public.profiles add column if not exists cover_url text;
+-- OG badge: every accepted member gets a permanent member number, in the order they were accepted.
+-- The first 100 (member_number <= 100) are OG. Numbers are never reused or reassigned.
+alter table public.profiles add column if not exists member_number int;
+create unique index if not exists profiles_member_number_key on public.profiles (member_number);
+
 
 create or replace function public.is_member() returns boolean
 language sql stable security definer set search_path = public as $$
@@ -66,13 +71,15 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Members cannot promote themselves or approve their own application.
+-- Members cannot promote themselves, approve their own application, or change their member number.
+-- (Requests without a signed-in user, such as the SQL editor, are trusted.)
 create or replace function public.guard_profile() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then
-    new.status   := old.status;
-    new.is_admin := old.is_admin;
+  if auth.uid() is not null and not public.is_admin() then
+    new.status        := old.status;
+    new.is_admin      := old.is_admin;
+    new.member_number := old.member_number;
   end if;
   return new;
 end $$;
@@ -80,6 +87,28 @@ end $$;
 drop trigger if exists guard_profile on public.profiles;
 create trigger guard_profile before update on public.profiles
   for each row execute function public.guard_profile();
+
+create or replace function public.assign_member_number() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'member' and new.member_number is null then
+    perform pg_advisory_xact_lock(hashtext('forge_member_number'));
+    select coalesce(max(member_number), 0) + 1 into new.member_number from profiles;
+  end if;
+  return new;
+end $$;
+
+-- Named to run after guard_profile (triggers fire in name order).
+drop trigger if exists zz_assign_member_number on public.profiles;
+create trigger zz_assign_member_number before insert or update of status on public.profiles
+  for each row execute function public.assign_member_number();
+
+-- Number existing members by when they joined.
+with ranked as (
+  select id, row_number() over (order by created_at, id) + coalesce((select max(member_number) from public.profiles), 0) as n
+  from public.profiles where status = 'member' and member_number is null
+)
+update public.profiles p set member_number = r.n from ranked r where p.id = r.id;
 
 alter table public.profiles enable row level security;
 drop policy if exists "profiles read" on public.profiles;
