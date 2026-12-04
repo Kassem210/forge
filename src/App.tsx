@@ -1,0 +1,74 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { useEffect } from 'react'
+import { useAuth } from './lib/auth'
+import { configured } from './lib/supabase'
+import Landing from './pages/Landing'
+import AuthPage from './pages/Auth'
+import Onboarding from './pages/Onboarding'
+import Pending from './pages/Pending'
+import NotConfigured from './pages/NotConfigured'
+import AppShell from './components/AppShell'
+import Feed from './pages/Feed'
+import Reels from './pages/Reels'
+import Projects from './pages/Projects'
+import Members from './pages/Members'
+import ProfilePage from './pages/Profile'
+import Messages from './pages/Messages'
+import Settings from './pages/Settings'
+import Admin from './pages/Admin'
+
+function Loading() { return <div className="center"><div className="spin" aria-label="Loading" /></div> }
+
+function RequireSession({ children }: { children: ReactNode }) {
+  const { session, loading } = useAuth()
+  const loc = useLocation()
+  if (!configured) return <NotConfigured />
+  if (loading) return <Loading />
+  if (!session) return <Navigate to="/login" state={{ from: loc.pathname }} replace />
+  return <>{children}</>
+}
+
+function RequireMember({ children }: { children: ReactNode }) {
+  const { profile, loading } = useAuth()
+  if (loading) return <Loading />
+  if (!profile) return <Loading />
+  if (!profile.onboarded) return <Navigate to="/onboarding" replace />
+  if (profile.status !== 'member') return <Navigate to="/pending" replace />
+  return <>{children}</>
+}
+
+function ScrollTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { if (!location.hash) window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollTop />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={configured ? <AuthPage mode="login" /> : <NotConfigured />} />
+        <Route path="/signup" element={configured ? <AuthPage mode="signup" /> : <NotConfigured />} />
+        <Route path="/reset" element={configured ? <AuthPage mode="reset" /> : <NotConfigured />} />
+        <Route path="/onboarding" element={<RequireSession><Onboarding /></RequireSession>} />
+        <Route path="/pending" element={<RequireSession><Pending /></RequireSession>} />
+        <Route path="/app" element={<RequireSession><RequireMember><AppShell /></RequireMember></RequireSession>}>
+          <Route index element={<Navigate to="feed" replace />} />
+          <Route path="feed" element={<Feed />} />
+          <Route path="reels" element={<Reels />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="members" element={<Members />} />
+          <Route path="u/:username" element={<ProfilePage />} />
+          <Route path="messages" element={<Messages />} />
+          <Route path="messages/:id" element={<Messages />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="admin" element={<Admin />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
+  )
+}
