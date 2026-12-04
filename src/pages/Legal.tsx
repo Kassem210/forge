@@ -92,6 +92,7 @@ function Privacy() {
         <li><b>Profile and application:</b> name, username, photo, cover image, headline, what you're building, your dream, about, niches and skills, location, LinkedIn and website links, and your answer to “Why do you want to join?”. Also your membership status, member number and badges.</li>
         <li><b>What you share:</b> posts, reels, videos, projects, links, photos and videos you upload, comments, likes, and connections.</li>
         <li><b>Messages:</b> the direct messages and group chats you send, any attachments, and when you last read a conversation.</li>
+        <li><b>Reports:</b> if you report a post, comment or member, we keep your report, the reason you gave, and a copy of the reported content so admins can review it. The person you report isn't told who reported them.</li>
         <li><b>Online status:</b> while you have {B} open, your member ID is shared live with other signed-in members so they can see you're online. We don't keep a history of when you were online.</li>
         <li><b>Technical data:</b> like any website, our hosting and database providers record IP addresses, browser type and request times in security logs. Your browser stores your login session and app files locally on your device.</li>
       </ul>
@@ -174,7 +175,7 @@ function Guidelines() {
       <p>AI tools are welcome. Many of us build them. Just don't pass off AI-generated work, testimonials or results as something they aren't.</p>
 
       <h2>Reporting</h2>
-      <p>If something or someone breaks these guidelines, message a {B} admin or contact us at <Contact />. We review every report. Depending on what happened, we may remove content, warn, suspend or remove a member.</p>
+      <p>If something or someone breaks these guidelines, use the <b>flag</b> button on the post, comment or profile. Reports are private: the person won't know who reported them. You can also contact us at <Contact />. We review every report. Depending on what happened, we may remove content, warn, suspend or remove a member.</p>
     </Doc>
   )
 }

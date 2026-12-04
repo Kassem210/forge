@@ -11,6 +11,7 @@ import { useAuth } from '../lib/auth'
 import { useConnections } from '../lib/connections'
 import { usePosts } from '../lib/posts'
 import { OgBadge } from '../components/OgBadge'
+import { ReportButton } from '../components/Report'
 
 function Posts({ id }: { id: string }) {
   const feed = usePosts({ authorId: id })
@@ -53,6 +54,7 @@ export default function ProfilePage() {
         </div>
         {mine ? <Link className="btn btn-line" to="/app/settings" style={{ alignSelf: 'flex-start' }}><Pencil size={16} />Edit profile</Link>
           : <MemberActions p={p} conn={conns.map[p.id]} onConnect={() => conns.connect(p.id)} onAccept={() => conns.accept(p.id)} onRemove={() => conns.remove(p.id)} />}
+        {!mine && <div><ReportButton type="member" id={p.id} className="btn btn-ghost btn-sm report-member" iconSize={15}>Report</ReportButton></div>}
       </div>
       <div className="grid2" style={{ marginTop: 24 }}>
         {p.building && <div className="card kv"><span className="mono">Building</span><div>{p.building}</div></div>}

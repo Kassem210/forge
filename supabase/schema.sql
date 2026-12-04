@@ -431,3 +431,60 @@ begin
 end $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Reports: members flag posts, comments or other members for admins to review.
+-- The database fills in who was reported and a copy of the content, so the
+-- evidence survives even if the author deletes it.
+-- ---------------------------------------------------------------------
+create table if not exists public.reports (
+  id             uuid primary key default gen_random_uuid(),
+  reporter_id    uuid not null references public.profiles(id) on delete cascade,
+  target_type    text not null check (target_type in ('post','comment','member')),
+  target_id      uuid not null,
+  target_user    uuid references public.profiles(id) on delete cascade,
+  reason         text not null check (reason in ('spam','scam','harassment','inappropriate','fake','other')),
+  details        text check (char_length(details) <= 1000),
+  snapshot       text,
+  snapshot_media text,
+  status         text not null default 'open' check (status in ('open','actioned','dismissed')),
+  created_at     timestamptz not null default now(),
+  resolved_at    timestamptz,
+  resolved_by    uuid references public.profiles(id) on delete set null
+);
+create index if not exists reports_status_idx on public.reports (status, created_at desc);
+-- One open report per person per thing.
+create unique index if not exists reports_one_open on public.reports (reporter_id, target_type, target_id) where status = 'open';
+
+create or replace function public.fill_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.reporter_id := auth.uid();
+  new.status := 'open'; new.created_at := now(); new.resolved_at := null; new.resolved_by := null;
+  new.snapshot := null; new.snapshot_media := null; new.target_user := null;
+  if new.target_type = 'post' then
+    select author_id, left(concat_ws(E'\n', title, body), 2000), media_url
+      into new.target_user, new.snapshot, new.snapshot_media from posts where id = new.target_id;
+  elsif new.target_type = 'comment' then
+    select author_id, left(body, 2000) into new.target_user, new.snapshot from comments where id = new.target_id;
+  else
+    select id into new.target_user from profiles where id = new.target_id;
+  end if;
+  if new.target_user is null then raise exception 'That no longer exists.'; end if;
+  if new.target_user = auth.uid() then raise exception 'You can''t report yourself.'; end if;
+  return new;
+end $$;
+drop trigger if exists fill_report on public.reports;
+create trigger fill_report before insert on public.reports for each row execute function public.fill_report();
+
+alter table public.reports enable row level security;
+drop policy if exists "reports insert" on public.reports;
+create policy "reports insert" on public.reports for insert with check (public.is_member() and reporter_id = auth.uid());
+drop policy if exists "reports read" on public.reports;
+create policy "reports read" on public.reports for select using (public.is_admin() or reporter_id = auth.uid());
+drop policy if exists "reports review" on public.reports;
+create policy "reports review" on public.reports for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "reports delete" on public.reports;
+create policy "reports delete" on public.reports for delete using (public.is_admin());
+grant select, insert, update, delete on public.reports to authenticated;
+revoke all on public.reports from anon;

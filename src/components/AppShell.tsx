@@ -29,7 +29,7 @@ function Shell() {
           <NavLink key={to} to={to} className={({ isActive }) => 'nav-a' + (isActive ? ' active' : '')}><I size={20} />{label}{badge(to)}</NavLink>
         ))}
         <NavLink to="/app/settings" className={({ isActive }) => 'nav-a' + (isActive ? ' active' : '')}><Settings size={20} />Settings</NavLink>
-        {profile?.is_admin && <NavLink to="/app/admin" className={({ isActive }) => 'nav-a' + (isActive ? ' active' : '')}><ShieldCheck size={20} />Applications</NavLink>}
+        {profile?.is_admin && <NavLink to="/app/admin" className={({ isActive }) => 'nav-a' + (isActive ? ' active' : '')}><ShieldCheck size={20} />Admin</NavLink>}
         <InstallButton className="btn btn-line btn-sm side-install" label="Install app" />
         <div className="me">
           <Link to={`/app/u/${profile?.username}`} className="row" style={{ flex: 1, gap: 10 }}>
@@ -45,7 +45,7 @@ function Shell() {
           <Link to="/app/feed" aria-label="Forgd home"><LogoMark size={28} /></Link>
           <b style={{ fontFamily: 'var(--display)', fontSize: 18 }}>Forgd</b>
           <span className="spacer" />
-          {profile?.is_admin && <Link className="btn btn-ghost btn-icon" to="/app/admin" aria-label="Applications"><ShieldCheck size={20} /></Link>}
+          {profile?.is_admin && <Link className="btn btn-ghost btn-icon" to="/app/admin" aria-label="Admin"><ShieldCheck size={20} /></Link>}
           <Link className="btn btn-ghost btn-icon" to="/app/settings" aria-label="Settings"><Settings size={20} /></Link>
           <Link to={`/app/u/${profile?.username}`} aria-label="Your profile"><Avatar p={profile} size={32} /></Link>
         </header>

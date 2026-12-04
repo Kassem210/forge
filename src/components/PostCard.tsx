@@ -10,6 +10,7 @@ import { toggleLike } from '../lib/posts'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
 import { OgBadge } from './OgBadge'
+import { ReportButton } from './Report'
 
 export function PostCard({ post, author, onPatch, onRemove }: { post: Post; author?: Profile; onPatch: (p: Partial<Post>) => void; onRemove: () => void }) {
   const { profile } = useAuth()
@@ -62,6 +63,7 @@ export function PostCard({ post, author, onPatch, onRemove }: { post: Post; auth
         <button className="act" onClick={() => setOpen(!open)} aria-expanded={open}><MessageCircle size={18} />{post.comment_count || ''} Comment</button>
         {!mine && <button className="act" onClick={message}><Send size={17} />Message</button>}
         <span className="spacer" />
+        {!mine && <ReportButton type="post" id={post.id} />}
         {(mine || profile?.is_admin) && <button className="act" onClick={del} aria-label="Delete post"><Trash2 size={17} /></button>}
       </div>
       {open && <Comments postId={post.id} onCount={(d) => onPatch({ comment_count: post.comment_count + d })} />}

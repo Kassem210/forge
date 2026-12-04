@@ -526,3 +526,17 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.025em; margin: 
 .legal-links a { color: var(--ink-2); padding: 10px 4px; }
 .btn-danger-solid { background: #e5484d; color: #fff; }
 .btn-danger-solid:hover:not(:disabled) { background: #d33a3f; }
+
+/* Reporting */
+.report-reasons { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.report-reason { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.report-reason:hover { border-color: rgba(255,255,255,.22); }
+.report-reason.on { border-color: var(--blue); background: rgba(47,91,255,.1); }
+.report-reason input { margin-top: 4px; accent-color: var(--blue); }
+.report-reason span { display: grid; gap: 2px; }
+.report-reason small { color: var(--mute); font-size: 13px; }
+.report-member { color: var(--mute); padding-left: 0; }
+.rep-card { gap: 12px; }
+.rep-quote { white-space: pre-wrap; border-left: 3px solid var(--tan); padding: 8px 14px; background: var(--surface-2); border-radius: 0 10px 10px 0; margin: 0; }
+.rep-quote img, .rep-quote video { display: block; max-width: 260px; max-height: 200px; border-radius: 8px; margin-top: 8px; }
+.tab-count { background: var(--tan); color: #111; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 1px 7px; }

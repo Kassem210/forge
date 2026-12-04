@@ -7,15 +7,22 @@ import { displayName, safeUrl, timeAgo } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import { OG_LIMIT, OgBadge } from '../components/OgBadge'
+import { AdminReports } from '../components/AdminReports'
 
-type Tab = 'pending' | 'member' | 'rejected'
+type Tab = 'pending' | 'member' | 'rejected' | 'reports'
 
 export default function Admin() {
   const { profile } = useAuth()
   const toast = useToast()
   const [tab, setTab] = useState<Tab>('pending')
   const [rows, setRows] = useState<Profile[] | null>(null)
+  const [openReports, setOpenReports] = useState(0)
+  useEffect(() => {
+    supabase.from('reports').select('target_type,target_id').eq('status', 'open').limit(1000)
+      .then(({ data }) => setOpenReports(new Set((data || []).map((r) => r.target_type + r.target_id)).size))
+  }, [])
   const load = useCallback(async () => {
+    if (tab === 'reports') return
     setRows(null)
     let q = supabase.from('profiles').select('*').eq('status', tab).order('created_at', { ascending: false }).limit(500)
     if (tab === 'pending') q = q.eq('onboarded', true)
@@ -40,7 +47,7 @@ export default function Admin() {
   if (!profile?.is_admin) return <Navigate to="/app/feed" replace />
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Applications</h1><p>Approve the people who belong in Forgd.</p></div></div>
+      <div className="page-head"><div><h1>Admin</h1><p>Approve the people who belong in Forgd, and keep it a good place to be.</p></div></div>
       {ogLeft !== null && (
         <div className="card row og-spots" style={{ marginBottom: 16, gap: 12 }}>
           <OgBadge n={1} />
@@ -50,9 +57,9 @@ export default function Admin() {
         </div>
       )}
       <div className="tabs" style={{ marginBottom: 18 }}>
-        {(['pending', 'member', 'rejected'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'pending' ? 'Waiting' : t === 'member' ? 'Members' : 'Declined'}</button>)}
+        {(['pending', 'member', 'rejected', 'reports'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'pending' ? 'Waiting' : t === 'member' ? 'Members' : t === 'rejected' ? 'Declined' : 'Reports'}{t === 'reports' && openReports > 0 && <span className="tab-count" aria-label={`${openReports} open`}>{openReports}</span>}</button>)}
       </div>
-      {rows === null ? <div className="center"><div className="spin" /></div> : !rows.length ? (
+      {tab === 'reports' ? <AdminReports onCount={setOpenReports} /> : rows === null ? <div className="center"><div className="spin" /></div> : !rows.length ? (
         <div className="card empty"><h3>{tab === 'pending' ? 'No one waiting' : 'Nobody here'}</h3><p>{tab === 'pending' ? 'New applications show up here.' : ''}</p></div>
       ) : (
         <div className="stack">

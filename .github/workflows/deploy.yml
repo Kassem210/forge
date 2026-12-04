@@ -29,6 +29,7 @@ jobs:
           # With a custom domain (repo variable CUSTOM_DOMAIN) the site lives at "/",
           # otherwise at "/<repo-name>/".
           BASE_PATH: ${{ vars.CUSTOM_DOMAIN != '' && '/' || format('/{0}/', github.event.repository.name) }}
+          SITE_URL: ${{ vars.CUSTOM_DOMAIN != '' && format('https://{0}/', vars.CUSTOM_DOMAIN) || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: npm run build
       - name: SPA fallback and custom domain
         run: |
