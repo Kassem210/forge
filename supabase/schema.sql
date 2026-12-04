@@ -378,6 +378,11 @@ drop policy if exists "forge upload own" on storage.objects;
 create policy "forge upload own" on storage.objects for insert to authenticated with check (
   bucket_id in ('avatars','media') and (storage.foldername(name))[1] = auth.uid()::text
 );
+-- Members can list their own uploaded files (for data export and account deletion).
+drop policy if exists "forge read own" on storage.objects;
+create policy "forge read own" on storage.objects for select to authenticated using (
+  bucket_id in ('avatars','media') and (storage.foldername(name))[1] = auth.uid()::text
+);
 drop policy if exists "forge update own" on storage.objects;
 create policy "forge update own" on storage.objects for update to authenticated using (
   bucket_id in ('avatars','media') and (storage.foldername(name))[1] = auth.uid()::text
@@ -414,3 +419,15 @@ grant execute on all functions in schema public to authenticated;
 revoke all on all tables in schema public from anon;
 revoke execute on function public.my_conversations(), public.get_or_create_dm(uuid),
   public.create_group(text, uuid[]), public.add_group_members(uuid, uuid[]) from anon, public;
+-- Let a signed-in member permanently delete their own account.
+-- Deleting the auth user cascades to their profile, posts, comments, likes, connections,
+-- group memberships and messages. (Their uploaded files are removed by the app first.)
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Not signed in'; end if;
+  delete from auth.users where id = me;
+end $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

@@ -4,6 +4,7 @@ import { Linkedin } from '../components/LinkedinIcon'
 import { Logo } from '../components/Logo'
 import { supabase } from '../lib/supabase'
 import { errMsg } from '../lib/util'
+import { LEGAL } from '../lib/legal'
 
 const appUrl = (path: string) => window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, '') + path
 
@@ -16,13 +17,17 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
+  const [agreed, setAgreed] = useState(false)
+  const mustAgree = mode === 'signup' && !agreed
   const from = (loc.state as { from?: string } | null)?.from || '/app'
 
   async function submit(e: FormEvent) {
-    e.preventDefault(); setErr(null); setInfo(null); setBusy(true)
+    e.preventDefault(); setErr(null); setInfo(null)
+    if (mustAgree) { setErr(`Please confirm you're ${LEGAL.minAge} or older and agree to the terms.`); return }
+    setBusy(true)
     try {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: appUrl('/onboarding') } })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, terms_accepted_at: new Date().toISOString(), terms_version: LEGAL.effective }, emailRedirectTo: appUrl('/onboarding') } })
         if (error) throw error
         if (data.session) nav('/onboarding')
         else setInfo('Check your inbox: we sent you a link to confirm your email. Then come back and log in.')
@@ -48,6 +53,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
 
   async function linkedin() {
     setErr(null)
+    if (mustAgree) { setErr(`Please confirm you're ${LEGAL.minAge} or older and agree to the terms.`); return }
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'linkedin_oidc', options: { redirectTo: appUrl('/app') } })
     if (error) setErr(errMsg(error))
   }
@@ -70,6 +76,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
           <p className="muted" style={{ margin: '0 0 24px' }}>
             {mode === 'signup' ? 'Create your account, then tell us what you are building.' : mode === 'login' ? 'Log in to your Forge account.' : 'Choose a new password for your account.'}
           </p>
+          {mode === 'signup' && (
+            <label className="agree">
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required />
+              <span>I'm {LEGAL.minAge} or older and I agree to the <Link to="/terms" target="_blank" className="text-link">Terms</Link>, <Link to="/privacy" target="_blank" className="text-link">Privacy Policy</Link> and <Link to="/guidelines" target="_blank" className="text-link">Community Guidelines</Link>.</span>
+            </label>
+          )}
           {mode !== 'reset' && (
             <>
               <button className="btn btn-line" style={{ width: '100%' }} onClick={linkedin} type="button"><Linkedin size={18} /> Continue with LinkedIn</button>
@@ -93,6 +105,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
           </form>
           <p className="muted" style={{ fontSize: 15, marginTop: 22 }}>
             {mode === 'signup' && <>Already a member? <Link to="/login" className="text-link">Log in</Link></>}
+            {mode === 'login' && <>By logging in you agree to our <Link to="/terms" className="text-link">Terms</Link> and <Link to="/privacy" className="text-link">Privacy Policy</Link>.<br /></>}
             {mode === 'login' && <>New here? <Link to="/signup" className="text-link">Apply to join</Link> · <button type="button" onClick={forgot} className="text-link">Forgot password</button></>}
           </p>
         </div>

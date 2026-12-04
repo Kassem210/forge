@@ -174,6 +174,9 @@ export default function Landing() {
           <a href="#features">Features</a>
           <a href="#faq">FAQ</a>
           <Link to="/login">Log in</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/guidelines">Guidelines</Link>
           <span>© {new Date().getFullYear()} Forge</span>
         </div>
       </footer>

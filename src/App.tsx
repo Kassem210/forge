@@ -20,6 +20,7 @@ import Admin from './pages/Admin'
 
 // The globe ships with detailed map data, so it loads only when opened.
 const Live = lazy(() => import('./pages/Live'))
+const Legal = lazy(() => import('./pages/Legal'))
 
 function Loading() { return <div className="center"><div className="spin" aria-label="Loading" /></div> }
 
@@ -70,6 +71,9 @@ export default function App() {
       <ScrollTop />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/terms" element={<Suspense fallback={<Loading />}><Legal doc="terms" /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<Loading />}><Legal doc="privacy" /></Suspense>} />
+        <Route path="/guidelines" element={<Suspense fallback={<Loading />}><Legal doc="guidelines" /></Suspense>} />
         <Route path="/login" element={configured ? <AuthPage mode="login" /> : <NotConfigured />} />
         <Route path="/signup" element={configured ? <AuthPage mode="signup" /> : <NotConfigured />} />
         <Route path="/reset" element={configured ? <AuthPage mode="reset" /> : <NotConfigured />} />

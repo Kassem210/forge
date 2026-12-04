@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { ProfileForm } from '../components/ProfileForm'
 import { InstallCard } from '../components/InstallApp'
+import { DataControls } from '../components/DataControls'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
@@ -33,6 +35,8 @@ export default function Settings() {
         </form>
         <button className="btn btn-ghost btn-danger" style={{ alignSelf: 'flex-start' }} onClick={signOut}><LogOut size={18} />Log out</button>
       </div>
+      <DataControls />
+      <p className="muted legal-links"><Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/guidelines">Community Guidelines</Link></p>
     </div>
   )
 }
