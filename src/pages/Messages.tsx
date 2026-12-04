@@ -121,10 +121,11 @@ function Thread({ c, onBack }: { c: Conversation; onBack: () => void }) {
   return (
     <section className="thread" aria-label={titleOf(c, profile?.id)}>
       <header className="thread-head">
+        <h1 className="sr-only hide-desktop">Messages</h1>
         <button className="btn btn-ghost btn-icon hide-desktop" onClick={onBack} aria-label="Back to conversations"><ArrowLeft size={20} /></button>
         <ConvIcon c={c} me={profile?.id} size={40} />
         <div style={{ flex: 1, overflow: 'hidden' }}>
-          {other ? <Link to={`/app/u/${other.username}`}><b>{displayName(other)}</b></Link> : <b>{titleOf(c, profile?.id)}</b>}
+          <h2 className="thread-title">{other ? <Link to={`/app/u/${other.username}`}>{displayName(other)}</Link> : titleOf(c, profile?.id)}</h2>
           <div className="muted row" style={{ fontSize: 13, gap: 6 }}><Lock size={12} />{c.is_group ? `${c.members.length} members · private group` : 'Private conversation'}</div>
         </div>
         {c.is_group && <button className="btn btn-line btn-sm" onClick={() => setAdding(true)}><UserPlus size={16} />Add</button>}
@@ -156,8 +157,8 @@ function Thread({ c, onBack }: { c: Conversation; onBack: () => void }) {
       </div>
       {file && <div className="row" style={{ padding: '8px 16px 0' }}><span className="tag">{file.name}</span><button className="btn btn-ghost btn-icon" onClick={() => setFile(null)} aria-label="Remove attachment"><X size={16} /></button></div>}
       <form className="thread-foot" onSubmit={send}>
-        <label className="btn btn-ghost btn-icon" style={{ cursor: 'pointer' }} aria-label="Attach photo or video">
-          <ImagePlus size={20} />
+        <label className="btn btn-ghost btn-icon" style={{ cursor: 'pointer' }} title="Attach photo or video">
+          <ImagePlus size={20} aria-hidden="true" /><span className="sr-only">Attach photo or video</span>
           <input type="file" hidden accept="image/*,video/mp4,video/webm,video/quicktime" onChange={(e) => { setFile(e.target.files?.[0] || null); e.target.value = '' }} />
         </label>
         <textarea className="textarea" rows={1} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key} placeholder="Write a message" maxLength={4000} aria-label="Message" />

@@ -53,7 +53,7 @@ export default function Admin() {
                   {p.is_admin && <span className="tag tag-blue">Admin</span>}
                 </div>
                 {p.headline && <div>{p.headline}</div>}
-                {p.building && <div><span className="mono" style={{ fontSize: 10 }}>Building</span><div style={{ color: 'var(--ink-2)' }}>{p.building}</div></div>}
+                {p.building && <div><span className="mono">Building</span><div style={{ color: 'var(--ink-2)' }}>{p.building}</div></div>}
                 {p.application && <div className="notice" style={{ whiteSpace: 'pre-wrap' }}>{p.application}</div>}
                 <div className="row wrap">
                   {tab !== 'member' && <button className="btn btn-blue btn-sm" onClick={() => set(p, { status: 'member' }, 'Approved.')}>Approve</button>}

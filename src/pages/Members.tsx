@@ -71,7 +71,7 @@ export default function Members() {
                 <Avatar p={p} size={52} />
                 <div style={{ overflow: 'hidden' }}><b style={{ fontSize: 17 }}>{displayName(p)}</b><div className="muted" style={{ fontSize: 14, lineHeight: 1.35 }}>{p.headline}</div></div>
               </Link>
-              {p.building && <div style={{ fontSize: 15, color: 'var(--ink-2)' }}><span className="mono" style={{ fontSize: 10 }}>Building</span><br />{p.building}</div>}
+              {p.building && <div style={{ fontSize: 15, color: 'var(--ink-2)' }}><span className="mono">Building</span><br />{p.building}</div>}
               {!!p.tags?.length && <div className="tags">{p.tags.slice(0, 5).map((t) => <span className="tag" key={t}>{t}</span>)}</div>}
               <div style={{ marginTop: 'auto' }}>
                 <MemberActions size="sm" p={p} conn={conns.map[p.id]} onConnect={() => conns.connect(p.id)} onAccept={() => conns.accept(p.id)} onRemove={() => conns.remove(p.id)} />

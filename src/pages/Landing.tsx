@@ -41,6 +41,7 @@ export default function Landing() {
         </nav>
       </div>
 
+      <main>
       <header className="section hero">
         <div className="inner hero-grid">
           <div>
@@ -88,7 +89,7 @@ export default function Landing() {
             </article>
             <article className="feat">
               <span className="ico"><MessagesSquare size={22} /></span>
-              <div className="mini" aria-hidden="true"><div className="stackav"><span style={{ background: '#ff8a1a' }}>AK</span><span style={{ background: '#2f5bff' }}>MR</span><span style={{ background: '#5b5d6b' }}>JS</span><span style={{ background: '#1a2f8f' }}>LN</span><span style={{ background: '#2a2c36' }}>+9</span></div></div>
+              <div className="mini" aria-hidden="true"><div className="stackav"><span style={{ background: '#ff8a1a', color: '#1b0f02' }}>AK</span><span style={{ background: '#2f5bff' }}>MR</span><span style={{ background: '#5b5d6b' }}>JS</span><span style={{ background: '#1a2f8f' }}>LN</span><span style={{ background: '#2a2c36' }}>+9</span></div></div>
               <h3>Group chats</h3>
               <p>Spin up a room for your co-founders, your niche, or your accountability crew.</p>
             </article>
@@ -162,6 +163,8 @@ export default function Landing() {
           <GetTheApp />
         </div>
       </section>
+
+      </main>
 
       <footer className="footer">
         <div className="inner">

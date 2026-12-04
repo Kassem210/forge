@@ -46,7 +46,7 @@ export function PostCard({ post, author, onPatch, onRemove }: { post: Post; auth
         {post.kind === 'video' && <span className="tag tag-blue">Video</span>}
         {post.kind === 'reel' && <span className="tag tag-blue">Reel</span>}
       </div>
-      {post.kind === 'project' && post.title && <h3>{post.title}</h3>}
+      {post.kind === 'project' && post.title && <h2 className="post-title">{post.title}</h2>}
       {post.body && <p className="post-body">{post.body}</p>}
       {link && <a className="post-link" href={link} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} style={{ marginRight: 6, marginTop: 3 }} />{link.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>}
       {post.media_url && (

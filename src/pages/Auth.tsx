@@ -92,8 +92,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
             <button className="btn btn-blue" disabled={busy} style={{ minHeight: 50 }}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'login' ? 'Log in' : 'Save password'}</button>
           </form>
           <p className="muted" style={{ fontSize: 15, marginTop: 22 }}>
-            {mode === 'signup' && <>Already a member? <Link to="/login" style={{ color: 'var(--ink)' }}>Log in</Link></>}
-            {mode === 'login' && <>New here? <Link to="/signup" style={{ color: 'var(--ink)' }}>Apply to join</Link> · <button type="button" onClick={forgot} className="btn-ghost" style={{ background: 'none', border: 0, color: 'var(--ink)', cursor: 'pointer', padding: 0 }}>Forgot password</button></>}
+            {mode === 'signup' && <>Already a member? <Link to="/login" className="text-link">Log in</Link></>}
+            {mode === 'login' && <>New here? <Link to="/signup" className="text-link">Apply to join</Link> · <button type="button" onClick={forgot} className="text-link">Forgot password</button></>}
           </p>
         </div>
       </main>

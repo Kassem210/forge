@@ -56,8 +56,8 @@ export function HeroArt() {
       </div>
       <div className="float glass f3">
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="mono" style={{ fontSize: 10 }}>Project update</span>
-          <span className="tag tag-tan" style={{ fontSize: 11, padding: '2px 8px', fontWeight: 700 }}>LAUNCHED</span>
+          <span className="mono">Project update</span>
+          <span className="tag tag-tan" style={{ fontSize: 12, padding: '2px 8px', fontWeight: 700 }}>LAUNCHED</span>
         </div>
         <div style={{ marginTop: 8 }}><span className="big-num">Day 47</span> <span className="muted">of building</span></div>
         <div className="bars">{[38, 52, 44, 66, 58, 74, 100].map((h, i) => <i key={i} style={{ height: h + '%' }} />)}</div>
