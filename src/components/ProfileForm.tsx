@@ -96,7 +96,7 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
         <label className="field"><span>Website</span><input className="input" value={f.website} onChange={set('website')} placeholder="yourproduct.com" /></label>
       </div>
       <div className="grid2">
-        <label className="field"><span>Location</span><input className="input" value={f.location} onChange={set('location')} maxLength={80} placeholder="Cairo, Egypt" /></label>
+        <label className="field"><span>Location</span><input className="input" value={f.location} onChange={set('location')} maxLength={80} placeholder="Cairo, Egypt" /><small>City, Country. This puts you on the Live globe.</small></label>
       </div>
       <label className="field"><span>About</span><textarea className="textarea" value={f.bio} onChange={set('bio')} maxLength={1000} placeholder="Your story so far." /></label>
       {(onboarding || profile.status === 'pending') && (

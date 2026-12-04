@@ -1,15 +1,16 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
-import { Clapperboard, Home, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Users } from 'lucide-react'
+import { Globe2, Home, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Users } from 'lucide-react'
 import { InstallButton } from './InstallApp'
 import { Logo, LogoMark } from './Logo'
 import { Avatar } from './Avatar'
 import { useAuth } from '../lib/auth'
 import { InboxProvider, useInbox } from '../lib/inbox'
+import { PresenceProvider } from '../lib/presence'
 import { displayName } from '../lib/util'
 
 const NAV = [
   { to: '/app/feed', label: 'Feed', icon: Home },
-  { to: '/app/reels', label: 'Reels', icon: Clapperboard },
+  { to: '/app/live', label: 'Live', icon: Globe2 },
   { to: '/app/projects', label: 'Projects', icon: Rocket },
   { to: '/app/members', label: 'Members', icon: Users },
   { to: '/app/messages', label: 'Messages', icon: MessageCircle },
@@ -61,5 +62,5 @@ function Shell() {
 }
 
 export default function AppShell() {
-  return <InboxProvider><Shell /></InboxProvider>
+  return <PresenceProvider><InboxProvider><Shell /></InboxProvider></PresenceProvider>
 }

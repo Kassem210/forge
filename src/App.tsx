@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useAuth } from './lib/auth'
 import { configured } from './lib/supabase'
 import Landing from './pages/Landing'
@@ -17,6 +17,9 @@ import ProfilePage from './pages/Profile'
 import Messages from './pages/Messages'
 import Settings from './pages/Settings'
 import Admin from './pages/Admin'
+
+// The globe ships with detailed map data, so it loads only when opened.
+const Live = lazy(() => import('./pages/Live'))
 
 function Loading() { return <div className="center"><div className="spin" aria-label="Loading" /></div> }
 
@@ -75,6 +78,7 @@ export default function App() {
         <Route path="/app" element={<RequireSession><RequireMember><AppShell /></RequireMember></RequireSession>}>
           <Route index element={<Navigate to="feed" replace />} />
           <Route path="feed" element={<Feed />} />
+          <Route path="live" element={<Suspense fallback={<Loading />}><Live /></Suspense>} />
           <Route path="reels" element={<Reels />} />
           <Route path="projects" element={<Projects />} />
           <Route path="members" element={<Members />} />
