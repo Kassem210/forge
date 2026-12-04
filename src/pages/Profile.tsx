@@ -38,7 +38,7 @@ export default function ProfilePage() {
   const site = safeUrl(p.website)
   return (
     <div className="page">
-      <div className="cover" />
+      <div className="cover" style={p.cover_url ? { backgroundImage: `url("${p.cover_url}")` } : undefined} />
       <div className="prof-head">
         <Avatar p={p} size={112} />
       </div>

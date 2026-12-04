@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Camera } from 'lucide-react'
+import { Camera, ImagePlus, X } from 'lucide-react'
 import { Avatar } from './Avatar'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
@@ -20,6 +20,8 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
     application: profile.application || '',
   })
   const [avatar, setAvatar] = useState(profile.avatar_url)
+  const [cover, setCover] = useState(profile.cover_url)
+  const [coverBusy, setCoverBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
@@ -28,6 +30,14 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
     if (!file) return
     setErr(null)
     try { setAvatar((await uploadFile('avatars', profile.id, file)).url) } catch (e) { setErr(errMsg(e)) }
+  }
+
+  async function pickCover(file?: File) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setErr('Cover must be an image.'); return }
+    setErr(null); setCoverBusy(true)
+    try { setCover((await uploadFile('media', profile.id, file)).url) } catch (e) { setErr(errMsg(e)) }
+    setCoverBusy(false)
   }
 
   async function submit(e: FormEvent) {
@@ -41,7 +51,7 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
       full_name: f.full_name.trim(), username, headline: f.headline.trim(), building: f.building.trim(), dream: f.dream.trim(),
       bio: f.bio.trim(), location: f.location.trim(), linkedin_url: linkedin, website: normalizeUrl(f.website),
       tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 10).map((t) => t.slice(0, 30)),
-      application: f.application.trim() || null, avatar_url: avatar, onboarded: true,
+      application: f.application.trim() || null, avatar_url: avatar, cover_url: cover, onboarded: true,
     }
     const { data, error } = await supabase.from('profiles').update(patch).eq('id', profile.id).select().single()
     setBusy(false)
@@ -52,6 +62,20 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
 
   return (
     <form className="stack" onSubmit={submit}>
+      <div className="field">
+        <span>Cover image <small className="muted">(optional)</small></span>
+        <div className="cover cover-edit" style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
+          {coverBusy && <div className="spin" />}
+          <div className="cover-actions">
+            <label className="btn btn-line btn-sm glass" style={{ cursor: 'pointer' }}>
+              <ImagePlus size={16} /> {cover ? 'Change cover' : 'Add a cover'}
+              <input type="file" accept="image/*" hidden onChange={(e) => { pickCover(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            {cover && <button type="button" className="btn btn-line btn-sm glass" onClick={() => setCover(null)}><X size={16} /> Remove</button>}
+          </div>
+        </div>
+        <small>Wide images work best, around 1500 × 500.</small>
+      </div>
       <div className="row" style={{ gap: 16 }}>
         <Avatar p={{ ...profile, full_name: f.full_name, avatar_url: avatar }} size={76} />
         <label className="btn btn-line btn-sm" style={{ cursor: 'pointer' }}>
@@ -79,7 +103,7 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
         <label className="field"><span>Why do you want to join Forge?</span><textarea className="textarea" value={f.application} onChange={set('application')} required maxLength={2000} placeholder="What have you built before, what are you working on now, and what will you bring to the community?" /><small>Read by a person who reviews every application.</small></label>
       )}
       {err && <div className="err" role="alert">{err}</div>}
-      <button className="btn btn-blue" disabled={busy} style={{ alignSelf: 'flex-start', minHeight: 50, padding: '0 28px' }}>{busy ? 'Saving…' : onboarding ? 'Submit application' : 'Save profile'}</button>
+      <button className="btn btn-blue" disabled={busy || coverBusy} style={{ alignSelf: 'flex-start', minHeight: 50, padding: '0 28px' }}>{busy ? 'Saving…' : onboarding ? 'Submit application' : 'Save profile'}</button>
     </form>
   )
 }

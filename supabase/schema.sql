@@ -23,6 +23,7 @@ create table if not exists public.profiles (
   linkedin_url  text check (linkedin_url is null or linkedin_url ~* '^https://'),
   website       text check (website is null or website ~* '^https://'),
   avatar_url    text,
+  cover_url     text,
   tags          text[] not null default '{}',
   application   text check (char_length(application) <= 2000),
   status        text not null default 'pending' check (status in ('pending','member','rejected')),
@@ -30,6 +31,9 @@ create table if not exists public.profiles (
   onboarded     boolean not null default false,
   created_at    timestamptz not null default now()
 );
+
+-- Added after launch: profile cover image (safe to re-run).
+alter table public.profiles add column if not exists cover_url text;
 
 create or replace function public.is_member() returns boolean
 language sql stable security definer set search_path = public as $$

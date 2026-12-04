@@ -401,3 +401,9 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.025em; margin: 
 .get-app p { margin: 0 0 6px !important; font-size: 15px !important; }
 .get-app .btn { margin-top: 4px; }
 .side-install { margin-top: 8px; justify-content: center; }
+
+/* Cover images */
+.cover { background-size: cover; background-position: center; }
+.cover-edit { position: relative; height: 150px; display: grid; place-items: center; }
+.cover-actions { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+@media (max-width: 720px) { .cover { height: 130px; } .cover-edit { height: 120px; } }

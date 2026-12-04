@@ -10,6 +10,7 @@ export type Profile = {
   linkedin_url: string | null
   website: string | null
   avatar_url: string | null
+  cover_url: string | null
   tags: string[]
   application: string | null
   status: 'pending' | 'member' | 'rejected'
