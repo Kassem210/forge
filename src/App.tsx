@@ -20,6 +20,23 @@ import Admin from './pages/Admin'
 
 function Loading() { return <div className="center"><div className="spin" aria-label="Loading" /></div> }
 
+export function ProfileProblem() {
+  const { error, refresh, signOut } = useAuth()
+  return (
+    <div className="center" style={{ padding: 24 }}>
+      <div className="card" style={{ maxWidth: 520 }}>
+        <h2 style={{ marginTop: 0 }}>We couldn't load your profile</h2>
+        <p className="muted">{error}</p>
+        {error && /permission denied/i.test(error) && <p className="muted">The site owner needs to run the API access grants at the end of <code>supabase/schema.sql</code> in the Supabase SQL Editor.</p>}
+        <div className="row" style={{ gap: 10, marginTop: 16 }}>
+          <button className="btn btn-blue" onClick={() => refresh()}>Try again</button>
+          <button className="btn btn-ghost" onClick={signOut}>Log out</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function RequireSession({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth()
   const loc = useLocation()
@@ -32,7 +49,7 @@ function RequireSession({ children }: { children: ReactNode }) {
 function RequireMember({ children }: { children: ReactNode }) {
   const { profile, loading } = useAuth()
   if (loading) return <Loading />
-  if (!profile) return <Loading />
+  if (!profile) return <ProfileProblem />
   if (!profile.onboarded) return <Navigate to="/onboarding" replace />
   if (profile.status !== 'member') return <Navigate to="/pending" replace />
   return <>{children}</>

@@ -8,19 +8,24 @@ type Ctx = {
   session: Session | null
   profile: Profile | null
   loading: boolean
+  error: string | null
   refresh: () => Promise<void>
   signOut: () => Promise<void>
 }
-const AuthCtx = createContext<Ctx>({ session: null, profile: null, loading: true, refresh: async () => {}, signOut: async () => {} })
+const AuthCtx = createContext<Ctx>({ session: null, profile: null, loading: true, error: null, refresh: async () => {}, signOut: async () => {} })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(configured)
+  const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async (s: Session | null) => {
-    if (!s) { setProfile(null); setLoading(false); return }
-    const { data } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle()
+    if (!s) { setProfile(null); setError(null); setLoading(false); return }
+    const { data, error: err } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle()
+    if (err) setError(err.message)
+    else if (!data) setError('No profile was found for this account. The database setup (supabase/schema.sql) may not have been run when this account was created.')
+    else setError(null)
     if (data) primeProfile(data as Profile)
     setProfile((data as Profile) || null)
     setLoading(false)
@@ -42,9 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await load(data.session)
   }, [load])
 
-  const signOut = useCallback(async () => { await supabase.auth.signOut(); setProfile(null); setSession(null) }, [])
+  const signOut = useCallback(async () => { await supabase.auth.signOut(); setProfile(null); setSession(null); setError(null) }, [])
 
-  return <AuthCtx.Provider value={{ session, profile, loading, refresh, signOut }}>{children}</AuthCtx.Provider>
+  return <AuthCtx.Provider value={{ session, profile, loading, error, refresh, signOut }}>{children}</AuthCtx.Provider>
 }
 
 export const useAuth = () => useContext(AuthCtx)

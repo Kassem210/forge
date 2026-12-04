@@ -2,11 +2,12 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Logo'
 import { ProfileForm } from '../components/ProfileForm'
 import { useAuth } from '../lib/auth'
+import { ProfileProblem } from '../App'
 
 export default function Onboarding() {
   const { profile, refresh, signOut } = useAuth()
   const nav = useNavigate()
-  if (!profile) return <div className="center"><div className="spin" /></div>
+  if (!profile) return <ProfileProblem />
   if (profile.onboarded) return <Navigate to={profile.status === 'member' ? '/app' : '/pending'} replace />
   return (
     <div className="onb">

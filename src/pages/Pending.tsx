@@ -3,11 +3,12 @@ import { Link, Navigate } from 'react-router-dom'
 import { Clock } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { useAuth } from '../lib/auth'
+import { ProfileProblem } from '../App'
 
 export default function Pending() {
   const { profile, refresh, signOut } = useAuth()
   useEffect(() => { const t = window.setInterval(refresh, 30000); return () => window.clearInterval(t) }, [refresh])
-  if (!profile) return <div className="center"><div className="spin" /></div>
+  if (!profile) return <ProfileProblem />
   if (!profile.onboarded) return <Navigate to="/onboarding" replace />
   if (profile.status === 'member') return <Navigate to="/app" replace />
   const rejected = profile.status === 'rejected'
