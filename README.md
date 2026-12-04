@@ -69,6 +69,15 @@ The live site is **https://forgdsociety.com** (domain bought from Orange Egypt, 
 3. **Supabase → Authentication → URL Configuration**: Site URL `https://forgdsociety.com`,
    Redirect URLs `https://forgdsociety.com/**`.
 
+## Features that need a switch
+- **LinkedIn sign-in** is hidden until the LinkedIn (OIDC) provider is set up in Supabase → Authentication → Providers.
+  Then set `linkedinLogin: true` in `src/lib/features.ts`.
+
+## Spam limits
+The database caps how fast one account can act: 20 posts an hour, 60 comments an hour, 40 messages a minute,
+300 likes an hour, 60 connection requests a day and 30 reports a day. Change them in the `rate_limit` triggers in
+`supabase/schema.sql`.
+
 ## Local development
 ```bash
 cp .env.example .env.local   # fill in your Supabase URL and anon key

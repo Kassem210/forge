@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
-import { displayName, safeUrl, timeAgo } from '../lib/util'
+import { displayName, getProfiles, safeUrl, timeAgo } from '../lib/util'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import { OG_LIMIT, OgBadge } from '../components/OgBadge'
@@ -16,6 +16,7 @@ export default function Admin() {
   const toast = useToast()
   const [tab, setTab] = useState<Tab>('pending')
   const [rows, setRows] = useState<Profile[] | null>(null)
+  const [inviters, setInviters] = useState<Record<string, Profile>>({})
   const [openReports, setOpenReports] = useState(0)
   useEffect(() => {
     supabase.from('reports').select('target_type,target_id').eq('status', 'open').limit(1000)
@@ -27,7 +28,9 @@ export default function Admin() {
     let q = supabase.from('profiles').select('*').eq('status', tab).order('created_at', { ascending: false }).limit(500)
     if (tab === 'pending') q = q.eq('onboarded', true)
     const { data } = await q
-    setRows((data || []) as Profile[])
+    const list = (data || []) as Profile[]
+    setInviters(await getProfiles(list.map((p) => p.invited_by || '').filter(Boolean)))
+    setRows(list)
   }, [tab])
   useEffect(() => { load() }, [load])
   // Highest member number handed out so far, to show how many OG spots are left.
@@ -71,7 +74,7 @@ export default function Admin() {
                   <Avatar p={p} size={48} />
                   <div style={{ flex: 1 }}>
                     {tab === 'member' ? <Link to={`/app/u/${p.username}`}><b>{displayName(p)}</b></Link> : <b>{displayName(p)}</b>} <OgBadge n={p.member_number} />
-                    <div className="muted" style={{ fontSize: 14 }}>@{p.username} · applied {timeAgo(p.created_at)}{p.location ? ' · ' + p.location : ''}</div>
+                    <div className="muted" style={{ fontSize: 14 }}>@{p.username} · applied {timeAgo(p.created_at)}{p.location ? ' · ' + p.location : ''}{p.invited_by && inviters[p.invited_by] ? <> · invited by <Link to={`/app/u/${inviters[p.invited_by].username}`}>@{inviters[p.invited_by].username}</Link></> : null}</div>
                   </div>
                   {p.is_admin && <span className="tag tag-blue">Admin</span>}
                 </div>

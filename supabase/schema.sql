@@ -488,3 +488,221 @@ drop policy if exists "reports delete" on public.reports;
 create policy "reports delete" on public.reports for delete using (public.is_admin());
 grant select, insert, update, delete on public.reports to authenticated;
 revoke all on public.reports from anon;
+
+-- =====================================================================
+-- Notifications: likes, comments, connection requests, approvals, invites.
+-- Rows are written only by the triggers below; members read and clear their own.
+-- =====================================================================
+create table if not exists public.notifications (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  actor_id   uuid references public.profiles(id) on delete cascade,
+  type       text not null check (type in ('like','comment','connect_request','connect_accept','approved','invite_joined','application')),
+  post_id    uuid references public.posts(id) on delete cascade,
+  body       text,
+  created_at timestamptz not null default now(),
+  read_at    timestamptz
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
+-- Liking, unliking and liking again doesn't notify twice.
+create unique index if not exists notifications_one_like on public.notifications (user_id, actor_id, post_id) where type = 'like';
+
+alter table public.notifications enable row level security;
+drop policy if exists "notif read" on public.notifications;
+create policy "notif read" on public.notifications for select using (user_id = auth.uid());
+drop policy if exists "notif mark read" on public.notifications;
+create policy "notif mark read" on public.notifications for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "notif clear" on public.notifications;
+create policy "notif clear" on public.notifications for delete using (user_id = auth.uid());
+grant select, update, delete on public.notifications to authenticated;
+revoke insert on public.notifications from authenticated;
+revoke all on public.notifications from anon;
+
+create or replace function public.notify_like() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare owner uuid;
+begin
+  select author_id into owner from posts where id = new.post_id;
+  if owner is not null and owner <> new.user_id then
+    insert into notifications (user_id, actor_id, type, post_id) values (owner, new.user_id, 'like', new.post_id)
+    on conflict (user_id, actor_id, post_id) where type = 'like' do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists notify_like on public.likes;
+create trigger notify_like after insert on public.likes for each row execute function public.notify_like();
+
+create or replace function public.notify_comment() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare owner uuid;
+begin
+  select author_id into owner from posts where id = new.post_id;
+  if owner is not null and owner <> new.author_id then
+    insert into notifications (user_id, actor_id, type, post_id, body) values (owner, new.author_id, 'comment', new.post_id, left(new.body, 140));
+  end if;
+  return new;
+end $$;
+drop trigger if exists notify_comment on public.comments;
+create trigger notify_comment after insert on public.comments for each row execute function public.notify_comment();
+
+create or replace function public.notify_connection() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' and new.status = 'pending' then
+    insert into notifications (user_id, actor_id, type) values (new.addressee_id, new.requester_id, 'connect_request');
+  elsif tg_op = 'UPDATE' and new.status = 'accepted' and old.status <> 'accepted' then
+    insert into notifications (user_id, actor_id, type) values (new.requester_id, new.addressee_id, 'connect_accept');
+    update notifications set read_at = coalesce(read_at, now())
+      where user_id = new.addressee_id and actor_id = new.requester_id and type = 'connect_request';
+  end if;
+  return new;
+end $$;
+drop trigger if exists notify_connection on public.connections;
+create trigger notify_connection after insert or update on public.connections for each row execute function public.notify_connection();
+
+-- =====================================================================
+-- Invites: every member has a personal link (/signup?ref=<username>).
+-- =====================================================================
+alter table public.profiles add column if not exists invited_by uuid references public.profiles(id) on delete set null;
+create index if not exists profiles_invited_by_idx on public.profiles (invited_by);
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare first_user boolean; inviter uuid;
+begin
+  select not exists (select 1 from profiles) into first_user;
+  select id into inviter from profiles
+    where username = lower(new.raw_user_meta_data->>'ref') and status = 'member';
+  insert into profiles (id, full_name, avatar_url, status, is_admin, invited_by)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name'),
+    new.raw_user_meta_data->>'avatar_url',
+    case when first_user then 'member' else 'pending' end,
+    first_user,
+    inviter
+  ) on conflict (id) do nothing;
+  return new;
+end $$;
+
+create or replace function public.guard_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    new.status        := old.status;
+    new.is_admin      := old.is_admin;
+    new.member_number := old.member_number;
+    if coalesce(current_setting('forgd.set_inviter', true), '') <> '1' then
+      new.invited_by := old.invited_by;
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- For sign-ups that lost the ref on the way (e.g. LinkedIn): set it once, before approval.
+create or replace function public.claim_inviter(ref text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); inviter uuid; n int;
+begin
+  if me is null then return false; end if;
+  select id into inviter from profiles where username = lower(ref) and status = 'member' and id <> me;
+  if inviter is null then return false; end if;
+  perform set_config('forgd.set_inviter', '1', true);
+  update profiles set invited_by = inviter where id = me and invited_by is null and status <> 'member';
+  get diagnostics n = row_count;
+  perform set_config('forgd.set_inviter', '', true);
+  return n > 0;
+end $$;
+
+create or replace function public.my_invites() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'joined',  count(*) filter (where status = 'member'),
+    'waiting', count(*) filter (where status = 'pending' and onboarded))
+  from profiles where invited_by = auth.uid();
+$$;
+
+-- Approval: tell the new member, and whoever invited them. New applications: tell admins.
+create or replace function public.notify_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'member' and old.status is distinct from 'member' then
+    insert into notifications (user_id, type) values (new.id, 'approved');
+    if new.invited_by is not null then
+      insert into notifications (user_id, actor_id, type) values (new.invited_by, new.id, 'invite_joined');
+    end if;
+  end if;
+  if new.status = 'pending' and new.onboarded and not old.onboarded then
+    insert into notifications (user_id, actor_id, type)
+      select id, new.id, 'application' from profiles where is_admin and id <> new.id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists notify_profile on public.profiles;
+create trigger notify_profile after update on public.profiles for each row execute function public.notify_profile();
+
+-- Public counter for the landing page.
+create or replace function public.og_spots_left() returns integer
+language sql stable security definer set search_path = public as $$
+  select greatest(0, 100 - coalesce(max(member_number), 0))::int from profiles;
+$$;
+grant execute on function public.og_spots_left() to anon, authenticated;
+revoke execute on function public.claim_inviter(text), public.my_invites() from public, anon;
+grant execute on function public.claim_inviter(text), public.my_invites() to authenticated;
+
+-- =====================================================================
+-- Search: fast "contains" matching on names, headlines and posts.
+-- =====================================================================
+create extension if not exists pg_trgm with schema extensions;
+create index if not exists profiles_name_trgm on public.profiles using gin (full_name extensions.gin_trgm_ops);
+create index if not exists profiles_username_trgm on public.profiles using gin (username extensions.gin_trgm_ops);
+create index if not exists profiles_headline_trgm on public.profiles using gin (headline extensions.gin_trgm_ops);
+create index if not exists profiles_building_trgm on public.profiles using gin (building extensions.gin_trgm_ops);
+create index if not exists profiles_tags_idx on public.profiles using gin (tags);
+create index if not exists posts_body_trgm on public.posts using gin (body extensions.gin_trgm_ops);
+create index if not exists posts_title_trgm on public.posts using gin (title extensions.gin_trgm_ops);
+
+-- =====================================================================
+-- Spam limits: cap how fast one account can post, comment, message, etc.
+-- rate_limit(<user column>, <max>, <window>)
+-- =====================================================================
+create index if not exists comments_author_idx on public.comments (author_id, created_at desc);
+create index if not exists messages_sender_idx on public.messages (sender_id, created_at desc);
+create index if not exists likes_user_idx on public.likes (user_id, created_at desc);
+create index if not exists connections_req_idx on public.connections (requester_id, created_at desc);
+create index if not exists reports_reporter_idx on public.reports (reporter_id, created_at desc);
+create index if not exists posts_author_time_idx on public.posts (author_id, created_at desc);
+
+create or replace function public.rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if auth.uid() is null then return new; end if;
+  execute format('select count(*) from %I.%I where %I = $1 and created_at > now() - $2::interval',
+                 tg_table_schema, tg_table_name, tg_argv[0])
+    into n using auth.uid(), tg_argv[2];
+  if n >= tg_argv[1]::int then
+    raise exception 'Slow down a little: you''ve hit the limit for now. Try again later.' using errcode = 'P0429';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists rate_limit on public.posts;
+create trigger rate_limit before insert on public.posts for each row execute function public.rate_limit('author_id', '20', '1 hour');
+drop trigger if exists rate_limit on public.comments;
+create trigger rate_limit before insert on public.comments for each row execute function public.rate_limit('author_id', '60', '1 hour');
+drop trigger if exists rate_limit on public.messages;
+create trigger rate_limit before insert on public.messages for each row execute function public.rate_limit('sender_id', '40', '1 minute');
+drop trigger if exists rate_limit on public.likes;
+create trigger rate_limit before insert on public.likes for each row execute function public.rate_limit('user_id', '300', '1 hour');
+drop trigger if exists rate_limit on public.connections;
+create trigger rate_limit before insert on public.connections for each row execute function public.rate_limit('requester_id', '60', '1 day');
+drop trigger if exists rate_limit on public.reports;
+create trigger rate_limit before insert on public.reports for each row execute function public.rate_limit('reporter_id', '30', '1 day');
+
+-- Live notifications.
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notifications') then
+    alter publication supabase_realtime add table public.notifications;
+  end if;
+end $$;

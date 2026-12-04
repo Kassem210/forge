@@ -5,19 +5,24 @@ import { Logo } from '../components/Logo'
 import { HeroArt } from '../components/HeroArt'
 import { GetTheApp } from '../components/InstallApp'
 import { useAuth } from '../lib/auth'
+import { useEffect, useState } from 'react'
+import { configured, supabase } from '../lib/supabase'
 
 const FAQ = [
   ['Who is Forgd for?', 'Founders, AI builders, indie hackers, creators and anyone who is all-in on building something of their own. Niche is welcome. Half-hearted is not.'],
   ['Why do I have to apply?', 'Keeping Forgd private keeps it useful. Every application is read by a person, so the people you meet here are serious about building.'],
   ['Is it free?', 'Yes. Forgd is free while it is in beta.'],
   ['Are my messages private?', 'Direct messages and group chats can only be read by the people in them. Access is enforced by the database itself, not just hidden in the app.'],
-  ['How does LinkedIn fit in?', 'You can sign in with LinkedIn, and every profile carries a one-tap link to connect there as well as inside Forgd.'],
+  ['How does LinkedIn fit in?', 'Every profile carries a one-tap link to connect on LinkedIn, as well as inside Forgd. Sign-in with LinkedIn is coming soon.'],
   ['What can I post?', 'Updates, wins, lessons, questions, short vertical reels, longer videos and full project showcases with a stage and a link.'],
 ]
 
 export default function Landing() {
   const { session, profile } = useAuth()
   const inApp = Boolean(session && profile)
+  // Live count of OG spots (first 100 members) still open.
+  const [ogLeft, setOgLeft] = useState<number | null>(null)
+  useEffect(() => { if (configured) supabase.rpc('og_spots_left').then(({ data, error }) => { if (!error && typeof data === 'number') setOgLeft(data) }) }, [])
   return (
     <div className="lp">
       <div className="lp-nav-wrap">
@@ -45,7 +50,7 @@ export default function Landing() {
       <header className="section hero">
         <div className="inner hero-grid">
           <div>
-            <span className="pill"><span className="dot" />Applications are open for the first cohort</span>
+            <span className="pill"><span className="dot" />{ogLeft && ogLeft > 0 ? <><b>{ogLeft} of 100</b>&nbsp;OG spots left · first 100 members get the badge for life</> : 'Applications are open for the first cohort'}</span>
             <h1>Build further,<br /><span className="fade">every single day.</span></h1>
             <p className="lede">Forgd is the private network for founders, AI builders and people who would trade comfort for the dream. Share what you're building, find your people, and talk in private.</p>
             <div className="hero-cta">
@@ -109,7 +114,7 @@ export default function Landing() {
               <span className="ico"><Linkedin size={22} /></span>
               <div className="mini" aria-hidden="true"><div className="minicard row" style={{ gap: 10 }}><div className="stackav"><span style={{ background: '#2f5bff' }}>YO</span></div><span style={{ flex: 1 }}><b>A member</b><br /><span className="muted">Founder</span></span><span className="btn btn-blue btn-sm" style={{ pointerEvents: 'none' }}>Connect</span></div></div>
               <h3>Connect on LinkedIn</h3>
-              <p>Sign in with LinkedIn and take the best conversations to your professional network in one tap.</p>
+              <p>Every profile links to LinkedIn, so the best conversations reach your professional network in one tap.</p>
             </article>
             <article className="feat w3" style={{ gridColumn: 'span 6' }}>
               <span className="ico"><Users size={22} /></span>
@@ -159,6 +164,7 @@ export default function Landing() {
         <div className="inner cta-band">
           <h2>Your people are already building.</h2>
           <p>Join the founders, builders and dreamers doing the work, every single day.</p>
+          {ogLeft !== null && ogLeft > 0 && <div className="og-meter" role="img" aria-label={`${100 - ogLeft} of 100 OG spots taken`}><div className="og-meter-bar"><span style={{ width: `${100 - ogLeft}%` }} /></div><span><b>{ogLeft}</b> OG spots left</span></div>}
           <Link className="btn btn-tan" style={{ minHeight: 54, padding: '0 30px', fontSize: 17 }} to="/signup">Apply to join <ArrowRight size={18} /></Link>
           <GetTheApp />
         </div>

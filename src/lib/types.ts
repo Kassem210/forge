@@ -12,6 +12,7 @@ export type Profile = {
   avatar_url: string | null
   cover_url: string | null
   member_number: number | null
+  invited_by: string | null
   tags: string[]
   application: string | null
   status: 'pending' | 'member' | 'rejected'

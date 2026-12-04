@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react'
 import { ProfileForm } from '../components/ProfileForm'
 import { InstallCard } from '../components/InstallApp'
 import { DataControls } from '../components/DataControls'
+import { InviteCard } from '../components/InviteCard'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -25,6 +26,7 @@ export default function Settings() {
     <div className="page">
       <div className="page-head"><div><h1>Settings</h1><p>Your profile is what other members see.</p></div></div>
       <div className="card"><ProfileForm profile={profile} onSaved={async (p) => { await refresh(); toast('Profile saved.'); nav(`/app/u/${p.username}`) }} /></div>
+      <div style={{ marginTop: 20 }}><InviteCard /></div>
       <InstallCard />
       <div className="card stack" style={{ marginTop: 20 }}>
         <h2 style={{ fontSize: 20 }}>Account</h2>

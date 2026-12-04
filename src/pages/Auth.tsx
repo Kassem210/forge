@@ -5,6 +5,8 @@ import { Logo } from '../components/Logo'
 import { supabase } from '../lib/supabase'
 import { errMsg } from '../lib/util'
 import { LEGAL } from '../lib/legal'
+import { FEATURES } from '../lib/features'
+import { storedRef } from '../lib/invite'
 
 const appUrl = (path: string) => window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, '') + path
 
@@ -27,7 +29,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
     setBusy(true)
     try {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, terms_accepted_at: new Date().toISOString(), terms_version: LEGAL.effective }, emailRedirectTo: appUrl('/onboarding') } })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, ref: storedRef() || undefined, terms_accepted_at: new Date().toISOString(), terms_version: LEGAL.effective }, emailRedirectTo: appUrl('/onboarding') } })
         if (error) throw error
         if (data.session) nav('/onboarding')
         else setInfo('Check your inbox: we sent you a link to confirm your email. Then come back and log in.')
@@ -82,7 +84,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
               <span>I'm {LEGAL.minAge} or older and I agree to the <Link to="/terms" target="_blank" className="text-link">Terms</Link>, <Link to="/privacy" target="_blank" className="text-link">Privacy Policy</Link> and <Link to="/guidelines" target="_blank" className="text-link">Community Guidelines</Link>.</span>
             </label>
           )}
-          {mode !== 'reset' && (
+          {mode === 'signup' && storedRef() && <div className="notice" style={{ marginBottom: 16 }}>You were invited by <b>@{storedRef()}</b>. They'll hear when you're in.</div>}
+          {mode !== 'reset' && FEATURES.linkedinLogin && (
             <>
               <button className="btn btn-line" style={{ width: '100%' }} onClick={linkedin} type="button"><Linkedin size={18} /> Continue with LinkedIn</button>
               <div className="divider">or with email</div>

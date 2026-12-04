@@ -12,11 +12,11 @@ import { useToast } from '../lib/toast'
 import { OgBadge } from './OgBadge'
 import { ReportButton } from './Report'
 
-export function PostCard({ post, author, onPatch, onRemove }: { post: Post; author?: Profile; onPatch: (p: Partial<Post>) => void; onRemove: () => void }) {
+export function PostCard({ post, author, onPatch, onRemove, openComments = false }: { post: Post; author?: Profile; onPatch: (p: Partial<Post>) => void; onRemove: () => void; openComments?: boolean }) {
   const { profile } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(openComments)
   const mine = post.author_id === profile?.id
   const link = safeUrl(post.link)
 

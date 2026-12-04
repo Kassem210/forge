@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { configured, supabase } from './supabase'
 import type { Profile } from './types'
 import { primeProfile } from './util'
+import { clearRef, storedRef } from './invite'
 
 type Ctx = {
   session: Session | null
@@ -27,6 +28,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     else if (!data) setError('No profile was found for this account. The database setup (supabase/schema.sql) may not have been run when this account was created.')
     else setError(null)
     if (data) primeProfile(data as Profile)
+    // Link this account to whoever invited it (covers sign-ups where the ref didn't travel, like LinkedIn).
+    const p = data as Profile | null
+    const ref = storedRef()
+    if (p && ref) {
+      if (p.status === 'member' || p.invited_by || p.username === ref) clearRef()
+      else supabase.rpc('claim_inviter', { ref }).then(({ error: e }) => { if (!e) clearRef() })
+    }
     setProfile((data as Profile) || null)
     setLoading(false)
   }, [])

@@ -21,6 +21,9 @@ import Admin from './pages/Admin'
 // The globe ships with detailed map data, so it loads only when opened.
 const Live = lazy(() => import('./pages/Live'))
 const Legal = lazy(() => import('./pages/Legal'))
+const Search = lazy(() => import('./pages/Search'))
+const Notifications = lazy(() => import('./pages/Notifications'))
+const PostPage = lazy(() => import('./pages/PostPage'))
 
 function Loading() { return <div className="center"><div className="spin" aria-label="Loading" /></div> }
 
@@ -90,6 +93,9 @@ export default function App() {
           <Route path="messages" element={<Messages />} />
           <Route path="messages/:id" element={<Messages />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="search" element={<Suspense fallback={<Loading />}><Search /></Suspense>} />
+          <Route path="notifications" element={<Suspense fallback={<Loading />}><Notifications /></Suspense>} />
+          <Route path="p/:id" element={<Suspense fallback={<Loading />}><PostPage /></Suspense>} />
           <Route path="admin" element={<Admin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
