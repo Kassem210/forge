@@ -58,7 +58,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
     if (error) setErr(errMsg(error))
   }
 
-  const title = mode === 'signup' ? 'Apply to join Forge' : mode === 'login' ? 'Welcome back' : 'Set a new password'
+  const title = mode === 'signup' ? 'Apply to join Forgd' : mode === 'login' ? 'Welcome back' : 'Set a new password'
   return (
     <div className="auth">
       <aside className="auth-side">
@@ -74,7 +74,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
           <div className="hide-desktop" style={{ marginBottom: 28 }}><Link to="/"><Logo /></Link></div>
           <h1>{title}</h1>
           <p className="muted" style={{ margin: '0 0 24px' }}>
-            {mode === 'signup' ? 'Create your account, then tell us what you are building.' : mode === 'login' ? 'Log in to your Forge account.' : 'Choose a new password for your account.'}
+            {mode === 'signup' ? 'Create your account, then tell us what you are building.' : mode === 'login' ? 'Log in to your Forgd account.' : 'Choose a new password for your account.'}
           </p>
           {mode === 'signup' && (
             <label className="agree">

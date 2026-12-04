@@ -21,7 +21,7 @@ export default function Pending() {
         <p className="muted" style={{ fontSize: 18, margin: 0 }}>
           {rejected
             ? "Your application wasn't approved for this cohort. Keep building. You're welcome to update your profile and reach out again later."
-            : `Thanks, ${profile.full_name?.split(' ')[0] || 'builder'}. A person reviews every application. This page opens Forge for you automatically once you're approved.`}
+            : `Thanks, ${profile.full_name?.split(' ')[0] || 'builder'}. A person reviews every application. This page opens Forgd for you automatically once you're approved.`}
         </p>
         <div className="row wrap"><button className="btn btn-blue" onClick={refresh}>Check status</button><Link className="btn btn-ghost" to="/">Back to home</Link></div>
       </div>

@@ -1,6 +1,6 @@
 {
-  "name": "Forge",
-  "short_name": "Forge",
+  "name": "Forgd Society",
+  "short_name": "Forgd",
   "description": "The private network for founders, AI builders and dreamers.",
   "id": "./",
   "start_url": "./app",
@@ -19,6 +19,6 @@
   "shortcuts": [
     { "name": "Feed", "url": "./app/feed" },
     { "name": "Messages", "url": "./app/messages" },
-    { "name": "Reels", "url": "./app/reels" }
+    { "name": "Live", "url": "./app/live" }
   ]
 }

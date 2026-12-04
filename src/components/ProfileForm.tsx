@@ -100,7 +100,7 @@ export function ProfileForm({ profile, onboarding, onSaved }: { profile: Profile
       </div>
       <label className="field"><span>About</span><textarea className="textarea" value={f.bio} onChange={set('bio')} maxLength={1000} placeholder="Your story so far." /></label>
       {(onboarding || profile.status === 'pending') && (
-        <label className="field"><span>Why do you want to join Forge?</span><textarea className="textarea" value={f.application} onChange={set('application')} required maxLength={2000} placeholder="What have you built before, what are you working on now, and what will you bring to the community?" /><small>Read by a person who reviews every application.</small></label>
+        <label className="field"><span>Why do you want to join Forgd?</span><textarea className="textarea" value={f.application} onChange={set('application')} required maxLength={2000} placeholder="What have you built before, what are you working on now, and what will you bring to the community?" /><small>Read by a person who reviews every application.</small></label>
       )}
       {err && <div className="err" role="alert">{err}</div>}
       <button className="btn btn-blue" disabled={busy || coverBusy} style={{ alignSelf: 'flex-start', minHeight: 50, padding: '0 28px' }}>{busy ? 'Saving…' : onboarding ? 'Submit application' : 'Save profile'}</button>

@@ -42,8 +42,8 @@ function Shell() {
 
       <div>
         <header className="mtop">
-          <Link to="/app/feed" aria-label="Forge home"><LogoMark size={28} /></Link>
-          <b style={{ fontFamily: 'var(--display)', fontSize: 18 }}>Forge</b>
+          <Link to="/app/feed" aria-label="Forgd home"><LogoMark size={28} /></Link>
+          <b style={{ fontFamily: 'var(--display)', fontSize: 18 }}>Forgd</b>
           <span className="spacer" />
           {profile?.is_admin && <Link className="btn btn-ghost btn-icon" to="/app/admin" aria-label="Applications"><ShieldCheck size={20} /></Link>}
           <Link className="btn btn-ghost btn-icon" to="/app/settings" aria-label="Settings"><Settings size={20} /></Link>

@@ -7,11 +7,11 @@ import { GetTheApp } from '../components/InstallApp'
 import { useAuth } from '../lib/auth'
 
 const FAQ = [
-  ['Who is Forge for?', 'Founders, AI builders, indie hackers, creators and anyone who is all-in on building something of their own. Niche is welcome. Half-hearted is not.'],
-  ['Why do I have to apply?', 'Keeping Forge private keeps it useful. Every application is read by a person, so the people you meet here are serious about building.'],
-  ['Is it free?', 'Yes. Forge is free while it is in beta.'],
+  ['Who is Forgd for?', 'Founders, AI builders, indie hackers, creators and anyone who is all-in on building something of their own. Niche is welcome. Half-hearted is not.'],
+  ['Why do I have to apply?', 'Keeping Forgd private keeps it useful. Every application is read by a person, so the people you meet here are serious about building.'],
+  ['Is it free?', 'Yes. Forgd is free while it is in beta.'],
   ['Are my messages private?', 'Direct messages and group chats can only be read by the people in them. Access is enforced by the database itself, not just hidden in the app.'],
-  ['How does LinkedIn fit in?', 'You can sign in with LinkedIn, and every profile carries a one-tap link to connect there as well as inside Forge.'],
+  ['How does LinkedIn fit in?', 'You can sign in with LinkedIn, and every profile carries a one-tap link to connect there as well as inside Forgd.'],
   ['What can I post?', 'Updates, wins, lessons, questions, short vertical reels, longer videos and full project showcases with a stage and a link.'],
 ]
 
@@ -22,7 +22,7 @@ export default function Landing() {
     <div className="lp">
       <div className="lp-nav-wrap">
         <nav className="lp-nav glass" aria-label="Main">
-          <Link to="/" aria-label="Forge home"><Logo /></Link>
+          <Link to="/" aria-label="Forgd home"><Logo /></Link>
           <div className="lp-links">
             <a href="#features">Features</a>
             <a href="#who">Who it's for</a>
@@ -31,7 +31,7 @@ export default function Landing() {
           </div>
           <span className="spacer-m" />
           {inApp ? (
-            <Link className="btn btn-blue" to="/app">Open Forge</Link>
+            <Link className="btn btn-blue" to="/app">Open Forgd</Link>
           ) : (
             <>
               <Link className="btn btn-ghost hide-s" to="/login">Log in</Link>
@@ -47,7 +47,7 @@ export default function Landing() {
           <div>
             <span className="pill"><span className="dot" />Applications are open for the first cohort</span>
             <h1>Build further,<br /><span className="fade">every single day.</span></h1>
-            <p className="lede">Forge is the private network for founders, AI builders and people who would trade comfort for the dream. Share what you're building, find your people, and talk in private.</p>
+            <p className="lede">Forgd is the private network for founders, AI builders and people who would trade comfort for the dream. Share what you're building, find your people, and talk in private.</p>
             <div className="hero-cta">
               <Link className="btn btn-tan" to="/signup">Apply to join <ArrowRight size={18} /></Link>
               <a className="btn btn-ghost" href="#features">See what's inside</a>
@@ -177,7 +177,7 @@ export default function Landing() {
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/guidelines">Guidelines</Link>
-          <span>© {new Date().getFullYear()} Forge</span>
+          <span>© {new Date().getFullYear()} Forgd Society</span>
         </div>
       </footer>
     </div>

@@ -1,6 +1,6 @@
-// Forge service worker: makes the app installable and keeps the shell available offline.
+// Forgd service worker: makes the app installable and keeps the shell available offline.
 // Only same-origin GET requests are handled; Supabase (data, auth, media) always goes to the network.
-const CACHE = 'forge-v1'
+const CACHE = 'forgd-v1'
 const BASE = new URL(self.registration.scope).pathname
 const SHELL = BASE + 'index.html'
 

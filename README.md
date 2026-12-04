@@ -1,4 +1,4 @@
-# Forge
+# Forgd
 
 The private network for founders, AI builders and people who would trade comfort for the dream.
 
@@ -58,12 +58,16 @@ off **Confirm email** under **Authentication → Sign In / Providers → Email**
 
 ---
 
-## Using your own domain later
-1. Buy the domain and add a `CNAME` DNS record pointing `www` (or a subdomain) to `<your-user>.github.io`
-   (for the bare domain use GitHub's `A` records, see GitHub Pages docs).
-2. Add a repo variable `CUSTOM_DOMAIN` = `www.yourdomain.com`, then re-run the deploy workflow.
-3. In **Settings → Pages**, enter the domain and tick **Enforce HTTPS**.
-4. Update Supabase **Site URL** and **Redirect URLs** to `https://www.yourdomain.com/**`.
+## Domain: forgdsociety.com
+The live site is **https://forgdsociety.com** (domain bought from Orange Egypt, like touchlineteam.com).
+
+1. **Orange DNS**: four `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+   `185.199.111.153`, and a `CNAME` for `www` → `kassem210.github.io`. Remove any parking records.
+2. **GitHub**: repo variable `CUSTOM_DOMAIN` = `forgdsociety.com` (the build then serves from `/` and writes
+   a `CNAME` file), re-run the deploy workflow, then **Settings → Pages → Custom domain** = `forgdsociety.com`
+   and tick **Enforce HTTPS**.
+3. **Supabase → Authentication → URL Configuration**: Site URL `https://forgdsociety.com`,
+   Redirect URLs `https://forgdsociety.com/**`.
 
 ## Local development
 ```bash
@@ -75,15 +79,3 @@ npm run dev
 ## Limits to know (Supabase free tier)
 - 500 MB database, 1 GB file storage, 50 MB per uploaded file (videos are capped at 50 MB in the app).
 - Projects on the free tier pause after a week without activity; upgrade to Pro ($25/month) when you launch.
-
-## Legal pages
-
-Terms of Service (`/terms`), Privacy Policy (`/privacy`) and Community Guidelines (`/guidelines`) live in `src/pages/Legal.tsx`.
-The details they depend on are in `src/lib/legal.ts`:
-
-- `contactEmail`: **set this** once you have a support address on your domain (until then the pages show "address coming soon").
-- `brand`: change it here if you rename the site.
-- `effective`: update the date whenever you change the wording in a meaningful way.
-
-Members can download their data and delete their account from Settings (this uses the `delete_my_account` function in `supabase/schema.sql`).
-These pages are a solid starting point, not legal advice: have a lawyer review them before a wide launch.

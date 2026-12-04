@@ -8,5 +8,5 @@ export function LogoMark({ size = 30 }: { size?: number }) {
   )
 }
 export function Logo() {
-  return <span className="logo"><LogoMark />Forge</span>
+  return <span className="logo"><LogoMark />Forgd</span>
 }

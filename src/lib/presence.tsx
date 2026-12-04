@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { supabase } from './supabase'
 import { useAuth } from './auth'
 
-// Every signed-in member who has Forge open joins one realtime presence channel.
+// Every signed-in member who has Forgd open joins one realtime presence channel.
 // Only the member's id is shared; names and locations come from their profile.
 const PresenceCtx = createContext<Set<string>>(new Set())
 

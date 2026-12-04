@@ -1,7 +1,7 @@
 import { Download, MonitorDown } from 'lucide-react'
 import { platform, useInstall } from '../lib/install'
 
-/** Button that installs Forge as a desktop/phone app. Renders nothing when installing isn't possible from here. */
+/** Button that installs Forgd as a desktop/phone app. Renders nothing when installing isn't possible from here. */
 export function InstallButton({ className = 'btn btn-line', label = 'Install app' }: { className?: string; label?: string }) {
   const { canPrompt, installed, install } = useInstall()
   if (installed || !canPrompt) return null
@@ -15,7 +15,7 @@ function Steps() {
   return (
     <p className="muted">
       In <b>Chrome</b> or <b>Edge</b> on Mac or Windows: click the install icon <MonitorDown size={15} style={{ verticalAlign: '-2px' }} /> at the right end of the address bar,
-      or open the browser menu and choose <b>Install Forge</b> (in Chrome it may sit under <b>Cast, save and share</b>).
+      or open the browser menu and choose <b>Install Forgd</b> (in Chrome it may sit under <b>Cast, save and share</b>).
     </p>
   )
 }
@@ -25,13 +25,13 @@ export function InstallCard() {
   const { canPrompt, installed, install } = useInstall()
   return (
     <div className="card stack" style={{ marginTop: 20 }}>
-      <h2 style={{ fontSize: 20 }}>Forge app</h2>
+      <h2 style={{ fontSize: 20 }}>Forgd app</h2>
       {installed ? (
-        <p className="muted">You're using the Forge app. Open it any time from your Dock, Start menu or home screen.</p>
+        <p className="muted">You're using the Forgd app. Open it any time from your Dock, Start menu or home screen.</p>
       ) : (
         <>
-          <p className="muted">Install Forge on your Mac, Windows PC or phone. It gets its own icon and window, opens straight to your feed, and stays up to date by itself.</p>
-          {canPrompt ? <button className="btn btn-blue" style={{ alignSelf: 'flex-start' }} onClick={install}><Download size={18} />Install Forge</button> : <Steps />}
+          <p className="muted">Install Forgd on your Mac, Windows PC or phone. It gets its own icon and window, opens straight to your feed, and stays up to date by itself.</p>
+          {canPrompt ? <button className="btn btn-blue" style={{ alignSelf: 'flex-start' }} onClick={install}><Download size={18} />Install Forgd</button> : <Steps />}
         </>
       )}
     </div>
@@ -45,8 +45,8 @@ export function GetTheApp() {
   return (
     <div className="get-app">
       <span className="mono">Desktop and mobile</span>
-      <h3>Forge on your Mac, PC and phone.</h3>
-      <p className="muted">Install Forge as an app with its own icon and window. No app store, always up to date.</p>
+      <h3>Forgd on your Mac, PC and phone.</h3>
+      <p className="muted">Install Forgd as an app with its own icon and window. No app store, always up to date.</p>
       {canPrompt ? <button className="btn btn-line" onClick={install}><Download size={18} />Install the app</button> : <Steps />}
     </div>
   )

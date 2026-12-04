@@ -38,7 +38,7 @@ function Doc({ title, intro, children }: { title: string; intro: ReactNode; chil
 
 function Terms() {
   return (
-    <Doc title="Terms of Service" intro={<>These terms are the agreement between you and {B} for using the {B} website and app. By creating an account you agree to them, together with our <Link to="/privacy">Privacy Policy</Link> and <Link to="/guidelines">Community Guidelines</Link>.</>}>
+    <Doc title="Terms of Service" intro={<>These terms are the agreement between you and {LEGAL.fullName} (“{B}”, “we”) for using the {B} website and app. By creating an account you agree to them, together with our <Link to="/privacy">Privacy Policy</Link> and <Link to="/guidelines">Community Guidelines</Link>.</>}>
       <h2>1. Who can use {B}</h2>
       <p>You must be at least {LEGAL.minAge} years old. If you are under the age of legal adulthood where you live, you confirm that a parent or guardian has agreed to these terms for you. You must give accurate information, use your real identity, and keep only one account.</p>
 
@@ -84,7 +84,7 @@ function Privacy() {
   return (
     <Doc title="Privacy Policy" intro={<>This policy explains what personal information {B} collects, why, who can see it, and the choices you have. We keep it simple: we collect what's needed to run a private community, we don't sell your data, and we don't use ads or tracking.</>}>
       <h2>1. Who we are</h2>
-      <p>{B} is a private community for founders, AI builders and creators, operated from {LEGAL.country}. We are responsible (the “controller”) for the personal information described here. Contact us at <Contact />.</p>
+      <p>{LEGAL.fullName} (“{B}”, “we”), at {LEGAL.site}, is a private community for founders, AI builders and creators, operated from {LEGAL.country}. We are responsible (the “controller”) for the personal information described here. Contact us at <Contact />.</p>
 
       <h2>2. What we collect</h2>
       <ul>

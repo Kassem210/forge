@@ -40,7 +40,7 @@ export default function Admin() {
   if (!profile?.is_admin) return <Navigate to="/app/feed" replace />
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Applications</h1><p>Approve the people who belong in Forge.</p></div></div>
+      <div className="page-head"><div><h1>Applications</h1><p>Approve the people who belong in Forgd.</p></div></div>
       {ogLeft !== null && (
         <div className="card row og-spots" style={{ marginBottom: 16, gap: 12 }}>
           <OgBadge n={1} />
@@ -76,7 +76,7 @@ export default function Admin() {
                   {tab === 'pending' && <button className="btn btn-ghost btn-sm" onClick={() => set(p, { status: 'rejected' }, 'Declined.')}>Decline</button>}
                   {tab === 'member' && p.id !== profile.id && <>
                     <button className="btn btn-line btn-sm" onClick={() => set(p, { is_admin: !p.is_admin }, p.is_admin ? 'Admin removed.' : 'Made admin.')}>{p.is_admin ? 'Remove admin' : 'Make admin'}</button>
-                    <button className="btn btn-ghost btn-sm btn-danger" onClick={() => { if (window.confirm(`Remove ${displayName(p)} from Forge?`)) set(p, { status: 'rejected' }, 'Removed.') }}>Remove</button>
+                    <button className="btn btn-ghost btn-sm btn-danger" onClick={() => { if (window.confirm(`Remove ${displayName(p)} from Forgd?`)) set(p, { status: 'rejected' }, 'Removed.') }}>Remove</button>
                   </>}
                   {li && <a className="btn btn-ghost btn-sm" href={li} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
                 </div>

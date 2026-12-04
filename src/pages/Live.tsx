@@ -82,11 +82,11 @@ export default function Live() {
       <div className="page-head">
         <div>
           <h1>Live</h1>
-          <p>Forge members around the world. Glowing dots are online right now.</p>
+          <p>Forgd members around the world. Glowing dots are online right now.</p>
         </div>
       </div>
 
-      <section className="globe-stage" aria-label="Globe of Forge members">
+      <section className="globe-stage" aria-label="Globe of Forgd members">
         <canvas ref={canvas} className="globe-canvas" role="img" aria-label={`Globe showing ${mapped.length} members, ${onlineMembers.length} online now`} />
 
         <div className="globe-stats">
