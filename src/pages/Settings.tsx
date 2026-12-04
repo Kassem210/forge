@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { ProfileForm } from '../components/ProfileForm'
+import { InstallCard } from '../components/InstallApp'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
@@ -22,6 +23,7 @@ export default function Settings() {
     <div className="page">
       <div className="page-head"><div><h1>Settings</h1><p>Your profile is what other members see.</p></div></div>
       <div className="card"><ProfileForm profile={profile} onSaved={async (p) => { await refresh(); toast('Profile saved.'); nav(`/app/u/${p.username}`) }} /></div>
+      <InstallCard />
       <div className="card stack" style={{ marginTop: 20 }}>
         <h2 style={{ fontSize: 20 }}>Account</h2>
         <div className="muted">Signed in as {session?.user.email}</div>

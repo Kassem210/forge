@@ -1,5 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { Clapperboard, Home, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Users } from 'lucide-react'
+import { InstallButton } from './InstallApp'
 import { Logo, LogoMark } from './Logo'
 import { Avatar } from './Avatar'
 import { useAuth } from '../lib/auth'
@@ -28,6 +29,7 @@ function Shell() {
         ))}
         <NavLink to="/app/settings" className={({ isActive }) => 'nav-a' + (isActive ? ' active' : '')}><Settings size={20} />Settings</NavLink>
         {profile?.is_admin && <NavLink to="/app/admin" className={({ isActive }) => 'nav-a' + (isActive ? ' active' : '')}><ShieldCheck size={20} />Applications</NavLink>}
+        <InstallButton className="btn btn-line btn-sm side-install" label="Install app" />
         <div className="me">
           <Link to={`/app/u/${profile?.username}`} className="row" style={{ flex: 1, gap: 10 }}>
             <Avatar p={profile} size={38} />

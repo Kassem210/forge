@@ -3,6 +3,7 @@ import { ArrowRight, Clapperboard, Lock, MessagesSquare, Rocket, Users } from 'l
 import { Linkedin } from '../components/LinkedinIcon'
 import { Logo } from '../components/Logo'
 import { HeroArt } from '../components/HeroArt'
+import { GetTheApp } from '../components/InstallApp'
 import { useAuth } from '../lib/auth'
 
 const FAQ = [
@@ -158,6 +159,7 @@ export default function Landing() {
           <h2>Your people are already building.</h2>
           <p>Join the founders, builders and dreamers doing the work, every single day.</p>
           <Link className="btn btn-tan" style={{ minHeight: 54, padding: '0 30px', fontSize: 17 }} to="/signup">Apply to join <ArrowRight size={18} /></Link>
+          <GetTheApp />
         </div>
       </section>
 
