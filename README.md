@@ -63,7 +63,7 @@ The live site is **https://forgdsociety.com** (domain bought from Orange Egypt, 
 
 1. **Orange DNS**: four `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
    `185.199.111.153`, and a `CNAME` for `www` → `kassem210.github.io`. Remove any parking records.
-2. **GitHub**: repo variable `CUSTOM_DOMAIN` = `forgdsociety.com` (the build then serves from `/` and writes
+2. **GitHub**: the deploy builds for `forgdsociety.com` by default (override with a repo variable `CUSTOM_DOMAIN`; the build serves from `/` and writes
    a `CNAME` file), re-run the deploy workflow, then **Settings → Pages → Custom domain** = `forgdsociety.com`
    and tick **Enforce HTTPS**.
 3. **Supabase → Authentication → URL Configuration**: Site URL `https://forgdsociety.com`,
