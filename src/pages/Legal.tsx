@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../components/Logo'
 import { LEGAL } from '../lib/legal'
+import { useTitle } from '../lib/util'
 
 export type LegalDoc = 'terms' | 'privacy' | 'guidelines'
 
@@ -14,6 +15,7 @@ function Contact() {
 }
 
 function Doc({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
+  useTitle(`${title} · ${LEGAL.fullName}`)
   return (
     <div className="legal-page">
       <div className="legal-nav">

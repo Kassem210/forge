@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Linkedin } from '../components/LinkedinIcon'
 import { Logo } from '../components/Logo'
 import { supabase } from '../lib/supabase'
-import { errMsg } from '../lib/util'
+import { errMsg, useTitle } from '../lib/util'
 import { LEGAL } from '../lib/legal'
 import { FEATURES } from '../lib/features'
 import { storedRef } from '../lib/invite'
@@ -61,6 +61,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' 
   }
 
   const title = mode === 'signup' ? 'Apply to join Forgd' : mode === 'login' ? 'Welcome back' : 'Set a new password'
+  useTitle(`${mode === 'signup' ? 'Apply to join' : mode === 'login' ? 'Log in' : 'New password'} · Forgd Society`)
   return (
     <div className="auth">
       <aside className="auth-side">

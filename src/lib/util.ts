@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { supabase } from './supabase'
 import type { Profile } from './types'
 
@@ -53,3 +54,8 @@ export async function getProfiles(ids: string[]) {
   return out
 }
 export const primeProfile = (p: Profile) => cache.set(p.id, p)
+
+/** Sets the browser tab title while a page is shown. */
+export function useTitle(title: string) {
+  useEffect(() => { const prev = document.title; document.title = title; return () => { document.title = prev } }, [title])
+}
