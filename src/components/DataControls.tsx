@@ -91,7 +91,7 @@ export function DataControls() {
       {confirming && (
         <Modal title="Delete your account?" onClose={() => busy !== 'delete' && setConfirming(false)}>
           <div className="stack">
-            <p style={{ margin: 0 }}>This permanently deletes your profile, posts, comments, likes, connections, the messages you sent and every file you uploaded. {profile.member_number ? <>You'll also lose member number #{profile.member_number}{profile.member_number <= 100 ? ' and your OG badge' : ''}. </> : null}<b>This can't be undone.</b></p>
+            <p style={{ margin: 0 }}>This permanently deletes your profile, posts, comments, likes, connections, the messages you sent and every file you uploaded. {profile.member_number ? <>You'll also lose member number #{profile.member_number}{profile.member_number <= 100 ? ' and your Founder’s Circle badge' : ''}. </> : null}<b>This can't be undone.</b></p>
             <label className="field"><span>Type <b>DELETE</b> to confirm</span><input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="characters" /></label>
             <div className="row" style={{ justifyContent: 'flex-end', gap: 10 }}>
               <button className="btn btn-ghost" onClick={() => setConfirming(false)} disabled={busy === 'delete'}>Cancel</button>

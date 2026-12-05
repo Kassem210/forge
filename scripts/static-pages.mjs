@@ -11,7 +11,7 @@ const PAGES = [
   { path: 'terms', title: 'Terms of Service · Forgd Society', desc: 'The terms for using Forgd Society, the private network for founders and AI builders.', index: true, priority: '0.3' },
   { path: 'privacy', title: 'Privacy Policy · Forgd Society', desc: 'What Forgd Society collects, why, who can see it, and the choices you have.', index: true, priority: '0.3' },
   { path: 'guidelines', title: 'Community Guidelines · Forgd Society', desc: 'How members keep Forgd Society useful, safe and worth showing up to.', index: true, priority: '0.4' },
-  { path: 'signup', title: 'Apply to join · Forgd Society', desc: 'Apply to Forgd Society. Every application is read by a person, and the first 100 members get the OG badge.', index: true, priority: '0.8' },
+  { path: 'signup', title: 'Apply to join · Forgd Society', desc: 'Apply to Forgd Society. Every application is read by a person, and the first 100 members join the Founder\'s Circle.', index: true, priority: '0.8' },
   { path: 'login', title: 'Log in · Forgd Society', desc: 'Log in to Forgd Society.', index: false },
   { path: 'app', title: 'Forgd Society', index: false },
 ]

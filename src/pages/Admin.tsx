@@ -33,7 +33,7 @@ export default function Admin() {
     setRows(list)
   }, [tab])
   useEffect(() => { load() }, [load])
-  // Highest member number handed out so far, to show how many OG spots are left.
+  // Highest member number handed out so far, to show how many Founder's Circle spots are left.
   const [lastNumber, setLastNumber] = useState<number | null>(null)
   useEffect(() => {
     supabase.from('profiles').select('member_number').not('member_number', 'is', null).order('member_number', { ascending: false }).limit(1)
@@ -55,8 +55,8 @@ export default function Admin() {
         <div className="card row og-spots" style={{ marginBottom: 16, gap: 12 }}>
           <OgBadge n={1} />
           <span style={{ flex: 1 }}>{ogLeft > 0
-            ? <><b>{ogLeft} OG spot{ogLeft === 1 ? '' : 's'} left.</b> The next person you approve becomes member #{(lastNumber || 0) + 1} and gets the OG badge for good.</>
-            : <>All {OG_LIMIT} OG spots are taken. New members get a member number but no OG badge.</>}</span>
+            ? <><b>{ogLeft} Founder's Circle spot{ogLeft === 1 ? '' : 's'} left.</b> The next person you approve becomes member #{(lastNumber || 0) + 1} and joins the Founder's Circle for good.</>
+            : <>All {OG_LIMIT} Founder's Circle spots are taken. New members get a member number but no Circle badge.</>}</span>
         </div>
       )}
       <div className="tabs" style={{ marginBottom: 18 }}>

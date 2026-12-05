@@ -46,7 +46,7 @@ function Terms() {
 
       <h2>2. Applying and membership</h2>
       <p>{B} is a private, invite-only community. Creating an account is an application: a person reviews it, and we may accept or decline any application at our discretion, without having to give a reason. We may also remove members who break these terms or our guidelines.</p>
-      <p>Accepted members receive a permanent member number. The first 100 receive an “OG” badge. Badges and numbers are recognition only: they have no monetary value and cannot be sold or transferred.</p>
+      <p>Accepted members receive a permanent member number. The first 100 join the “Founder's Circle” and receive its badge. Badges and numbers are recognition only: they have no monetary value and cannot be sold or transferred.</p>
 
       <h2>3. Your account</h2>
       <p>Keep your password safe and don't share your account. You're responsible for what happens under your account. Tell us straight away if you think someone else has accessed it.</p>

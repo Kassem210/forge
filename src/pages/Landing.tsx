@@ -20,7 +20,7 @@ const FAQ = [
 export default function Landing() {
   const { session, profile } = useAuth()
   const inApp = Boolean(session && profile)
-  // Live count of OG spots (first 100 members) still open.
+  // Live count of Founder's Circle spots (first 100 members) still open.
   const [ogLeft, setOgLeft] = useState<number | null>(null)
   useEffect(() => { if (configured) supabase.rpc('og_spots_left').then(({ data, error }) => { if (!error && typeof data === 'number') setOgLeft(data) }) }, [])
   return (
@@ -50,7 +50,7 @@ export default function Landing() {
       <header className="section hero">
         <div className="inner hero-grid">
           <div>
-            <span className="pill"><span className="dot" />{ogLeft && ogLeft > 0 ? <><b>{ogLeft} of 100</b>&nbsp;OG spots left · first 100 members get the badge for life</> : 'Applications are open for the first cohort'}</span>
+            <span className="pill"><span className="dot" />{ogLeft && ogLeft > 0 ? <><b>{ogLeft} of 100</b>&nbsp;Founder's Circle spots left · the first 100 members, for life</> : 'Applications are open for the first cohort'}</span>
             <h1>Build further,<br /><span className="fade">every single day.</span></h1>
             <p className="lede">Forgd is the private network for founders, AI builders and people who would trade comfort for the dream. Share what you're building, find your people, and talk in private.</p>
             <div className="hero-cta">
@@ -164,7 +164,7 @@ export default function Landing() {
         <div className="inner cta-band">
           <h2>Your people are already building.</h2>
           <p>Join the founders, builders and dreamers doing the work, every single day.</p>
-          {ogLeft !== null && ogLeft > 0 && <div className="og-meter" role="img" aria-label={`${100 - ogLeft} of 100 OG spots taken`}><div className="og-meter-bar"><span style={{ width: `${100 - ogLeft}%` }} /></div><span><b>{ogLeft}</b> OG spots left</span></div>}
+          {ogLeft !== null && ogLeft > 0 && <div className="og-meter" role="img" aria-label={`${100 - ogLeft} of 100 Founder's Circle spots taken`}><div className="og-meter-bar"><span style={{ width: `${100 - ogLeft}%` }} /></div><span><b>{ogLeft}</b> Founder's Circle spots left</span></div>}
           <Link className="btn btn-tan" style={{ minHeight: 54, padding: '0 30px', fontSize: 17 }} to="/signup">Apply to join <ArrowRight size={18} /></Link>
           <GetTheApp />
         </div>
